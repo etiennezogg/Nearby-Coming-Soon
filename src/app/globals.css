@@ -25,3 +25,18 @@ body {
 .font-syne {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
+
+/* Wortmarke: «Nearby» bleibt, wie sie ist. Unten rechts steht klein «ZOGG» — gleiche Schrift, nur Grossbuchstaben —, weil ein
+   Einzelunternehmen den Familiennamen in der Firma trägt (Etienne). Der Zusatz (components/Zogg.tsx) hängt an der Grundlinie des
+   Textes und verschiebt nichts: Ein Anker ohne Grösse sitzt direkt hinter dem Wort (am rechten Ende des Textes) auf der
+   Grundlinie, egal welche Zeilenhöhe der Behälter hat. Er wird um die Tiefe des «y» (0.24em der Wortmarke) nach unten gerückt;
+   darunter hängt «ZOGG» mit etwa 0.3 seiner Höhe Abstand, rechtsbündig unter dem «y». Dicke Schrift (800), klein: Grösse über
+   --zogg-groesse, sonst 34 % der Schrift, mindestens 7.5 px. */
+.zogg-anker { position: relative; top: 0.24em; left: 0.016em; display: inline-block; width: 0; height: 0; }   /* left: gleicht den engen Buchstabenabstand (tracking-tight) aus, damit «ZOGG» rechts genau mit dem «y» abschliesst */
+.zogg {
+  position: absolute; right: 0; top: 0;
+  margin: 0.16em -0.2em 0 0;   /* oben: Abstand zum «y» (0.3em) minus die Leere über den Grossbuchstaben (0.14em); rechts: gleicht den Buchstabenabstand nach dem letzten Zeichen aus */
+  font-size: var(--zogg-groesse, max(0.34em, 7.5px));
+  font-weight: 800; letter-spacing: 0.2em; line-height: 1;
+  text-transform: uppercase; white-space: nowrap; pointer-events: none;
+}
