@@ -29,6 +29,7 @@
              (ausserhalb von Behältern, die selbst scrollen oder abschneiden).
    - FEHLER  Text ist abgeschnitten (Behälter mit overflow hidden, ohne «…» und ohne Zeilenbegrenzung).
    - FEHLER  Text ist durch eine Zeilenbegrenzung («…» nach n Zeilen) gekürzt: Der Rest ist nicht zu lesen.
+             Bewusste Ausnahme (z. B. Produktnamen auf kleinen Karten, zweizeilig mit «…»): im Code das Attribut data-handy-ok="Begründung" setzen.
    - FEHLER  Tippfläche kleiner als 24 × 24 px (WCAG 2.2, 2.5.8), ausser Links mitten im Fliesstext. Eine unsichtbare Fläche zählt mit:
              ein absolut positioniertes ::before/::after (Tailwind: «relative after:absolute after:-inset-2 after:content-['']»).
    - FEHLER  Ein Fenster oder Menü (fixiert) ist höher oder breiter als der Bildschirm und lässt sich nicht scrollen.
@@ -159,7 +160,7 @@ function aufDerSeite() {
   // Zeilenbegrenzung («…» nach n Zeilen), die wirklich etwas abschneidet: Der Rest des Textes ist auf dem Handy nicht zu lesen
   for (const el of alle) {
     const cs = getComputedStyle(el);
-    if (cs.webkitLineClamp && cs.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2 && hat(el))
+    if (cs.webkitLineClamp && cs.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2 && hat(el) && !el.closest('[data-handy-ok]'))
       out.fehler.push({ art: 'gekuerzt', text: `${kurz(el)}: Text ist nach ${cs.webkitLineClamp} Zeilen gekürzt (${el.scrollHeight} px Inhalt in ${el.clientHeight} px): «${(el.textContent || '').replace(/\s+/g, ' ').trim().slice(-40)}» ist nicht zu lesen.` });
   }
 
@@ -169,6 +170,8 @@ function aufDerSeite() {
     if (!sichtbar(el)) continue;
     const r = flaeche(el), cs = getComputedStyle(el);
     if (el.matches('label') && !el.querySelector('input, select, textarea')) continue;
+    if (el.matches('input[type="checkbox"], input[type="radio"]') && el.labels && el.labels.length) continue;   // das Label ist die Tippfläche (und wird selbst geprüft)
+    if (el.closest('[data-handy-ok]')) continue;   // bewusste Ausnahme, im Code begründet
     if (r.width <= 2 || r.height <= 2) continue;  // «nur für Screenreader» und Ähnliches
     if (r.bottom < -5 || r.top > 1e6) continue;
     // Link mitten im Satz (WCAG 2.5.8: Ausnahme «Inline»): Der Text des umgebenden Blocks ist deutlich länger als der Link selbst.

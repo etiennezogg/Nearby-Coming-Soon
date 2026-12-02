@@ -69,3 +69,4 @@ Regeln dahinter:
 - Die Folien im Abschnitt «Funktionen» haben auf dem Handy einen festen Textkasten (196 px) und kürzen nach drei Zeilen:
   Beschreibungen höchstens etwa 120 Zeichen, sonst fehlt der Schluss. Bei 320 px nachmessen.
 - Lange Wörter in grossen Überschriften bei 320 px nachmessen.
+- Eine bewusste Ausnahme vom Skript (z. B. ein absichtlich gekürzter Text) steht im Code mit `data-handy-ok="Begründung"`.
