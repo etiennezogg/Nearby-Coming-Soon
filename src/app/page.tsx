@@ -3,6 +3,8 @@
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion'
 import { useRef, useState, useEffect, useCallback, ReactNode } from 'react'
 import Zogg from '@/components/Zogg'
+import Preise from '@/components/Preise'
+import { PLAENE, chf } from '@/lib/plaene'
 
 const kantone = [
   'Aargau','Appenzell Ausserrhoden','Appenzell Innerrhoden','Basel-Landschaft','Basel-Stadt',
@@ -223,6 +225,10 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
         className={`w-full py-4 rounded-2xl text-sm font-medium font-dm shadow-lg transition-opacity disabled:opacity-60 ${isDark ? 'bg-white text-ink hover:opacity-90' : 'bg-green text-white hover:opacity-90'}`}>
         {loading ? 'Laden...' : 'Benachrichtigen →'}
       </motion.button>
+      <p className={`text-xs font-light leading-relaxed text-center ${isDark ? 'text-white/60' : 'text-gray-400'}`}>
+        Wir nutzen deine Angaben nur, um dich zu informieren, wenn Nearby startet.{' '}
+        <a href="/datenschutz" className={`underline underline-offset-2 ${isDark ? 'hover:text-white' : 'hover:text-ink'} transition-colors`}>Datenschutz</a>
+      </p>
     </div>
   )
 }
@@ -230,6 +236,10 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
 /* ══════════════════════════════════════════════════════════
    FEATURE SHOWCASE — exakt kopiert von FeatureShowcase.tsx
    ══════════════════════════════════════════════════════════ */
+
+/* Zahlen aus den Plänen (src/lib/plaene.ts), nicht von Hand: «ab CHF 29», «5 Produkte». */
+const planFree = PLAENE.find(p => p.id === 'free')!
+const planStarter = PLAENE.find(p => p.id === 'starter')!
 
 const slides = [
   {
@@ -241,7 +251,7 @@ const slides = [
   {
     step: '02', tag: 'Karte',
     title: 'Sieh wo es\nin deiner Nähe liegt.',
-    description: 'Die interaktive Karte zeigt dir alle Geschäfte in der Umgebung. Filter nach Kategorie, Distanz oder Öffnungszeit — alles auf einen Blick.',
+    description: 'Die interaktive Karte zeigt dir die Geschäfte in der Umgebung. Filtere nach Kategorie; ein Tipp auf ein Geschäft zeigt Öffnungszeiten, Produkte und die Route.',
     accent: '#3b82f6',
   },
   {
@@ -253,7 +263,7 @@ const slides = [
   {
     step: '04', tag: 'Für Geschäfte',
     title: 'Sichtbar sein.\nOhne Aufwand.',
-    description: 'Produkte hochladen wie einen Social-Media-Post. Sofort sichtbar für Kunden — ohne Website, ohne technisches Know-how. Gratis starten, ab CHF 29 / Monat für mehr.',
+    description: `Produkte hochladen wie einen Social-Media-Post — ohne Website, ohne technisches Know-how. Dein Geschäft steht gratis auf der Karte; über Produkt, Name und Ort gefunden wirst du ab ${chf(planStarter.preis as number)} pro Monat.`,
     accent: '#a78bfa',
   },
 ]
@@ -676,17 +686,7 @@ function FeatureShowcase() {
 
 /* ════════════════════════════════════════════════════════ */
 
-// Pläne, die man selbst buchen kann — Enterprise läuft über ein Gespräch
-// und wird darum separat dargestellt.
-const selfServeTiers = [
-  { tier: 'Free',    posts: '5',   preis: 'Gratis', einheit: '',    zielgruppe: 'Ausprobieren, SB-Hüsli' },
-  { tier: 'Starter', posts: '40',  preis: 'CHF 29', einheit: '/Mt', zielgruppe: 'Hofladen, Bäckerei, Boutique' },
-  { tier: 'Pro',     posts: '150', preis: 'CHF 59', einheit: '/Mt', zielgruppe: 'Grosses Sortiment, mehrere Abteilungen' },
-]
-
-const enterpriseTier = {
-  tier: 'Enterprise', preis: 'Auf Anfrage', zielgruppe: 'Ketten, Filialisten',
-}
+// Die Pläne und ihre Preise stehen in src/lib/plaene.ts (Kopie der Webseite), der Block in src/components/Preise.tsx.
 
 const stats = [
   { value: '60\'000+', label: 'Läden & Hofläden in der Schweiz' },
@@ -871,20 +871,20 @@ export default function ComingSoonPage() {
             <h2 className="font-syne font-extrabold text-white tracking-tight leading-tight mb-4" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
               Dein Geschäft.<br />Digital sichtbar.
             </h2>
-            <p className="text-white/50 font-light leading-relaxed max-w-xl">Nearby gibt lokalen Geschäften eine digitale Bühne — einfach einrichten, sofort sichtbar, messbar wirksam.</p>
+            <p className="text-white/50 font-light leading-relaxed max-w-xl">Nearby gibt lokalen Geschäften eine digitale Bühne — einfach einrichten, auf der Karte sichtbar, ab Pro mit Auswertung.</p>
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-14">
             {[
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>,
-                title: 'In 5 Minuten live',
-                desc: 'Produkte hochladen wie einen Social-Media-Post. Kein technisches Know-how nötig.',
+                title: 'Gratis starten',
+                desc: `Profil anlegen, ${planFree.limit} Produkte hochladen, auf der Karte erscheinen. Kein technisches Know-how nötig.`,
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
                 title: 'Lokal gefunden werden',
-                desc: 'Automatisch auf der Karte für alle Kunden in deiner Nähe sichtbar — ohne Werbung.',
+                desc: 'Dein Geschäft erscheint auf der Karte, mit Öffnungszeiten und deinen Produkten — ohne Werbebudget.',
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
@@ -894,17 +894,17 @@ export default function ComingSoonPage() {
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
                 title: 'Gezielte Sichtbarkeit',
-                desc: 'Deine Produkte erscheinen genau dann, wenn Kunden in deiner Nähe danach suchen.',
+                desc: 'Ab dem Plan Starter wirst du über Produkt, Name und Ort gefunden — genau dann, wenn Kunden in deiner Nähe danach suchen.',
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
-                title: 'Echte Statistiken',
-                desc: 'Sieh wie oft deine Produkte aufgerufen werden und wann die Nachfrage am höchsten ist.',
+                title: 'Statistiken ab Pro',
+                desc: 'Sieh, wie oft dein Geschäft aufgerufen wird, wie oft jemand die Route zu dir startet und wie viele Likes du bekommst.',
               },
               {
                 icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
                 title: 'Schweizer Qualität',
-                desc: 'Entwickelt in der Schweiz, für Schweizer Geschäfte. Deine Daten bleiben in der Schweiz.',
+                desc: 'Entwickelt in der Schweiz, für Schweizer Geschäfte. Du kannst dein Geschäft jederzeit wieder entfernen.',
               },
             ].map((item, i) => (
               <motion.div key={item.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5 }}
@@ -920,84 +920,8 @@ export default function ComingSoonPage() {
             ))}
           </div>
 
-          {/* ── Preise ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }} transition={{ duration: 0.6 }}
-          >
-            <p className="text-xs uppercase tracking-widest text-green mb-4">Preise</p>
-            <h3 className="font-syne font-extrabold text-white tracking-tight leading-tight mb-3" style={{ fontSize: 'clamp(1.5rem, 2.6vw, 2rem)' }}>
-              Zahl nur, was du brauchst.
-            </h3>
-            <p className="text-white/50 font-light leading-relaxed max-w-xl mb-10">
-              Der Plan richtet sich danach, wie viele Produkte du gleichzeitig zeigst. Gratis starten,
-              jederzeit wechseln — ohne Einrichtungsgebühr.
-            </p>
-
-            {/* Die Anzahl Posts ist der eigentliche Unterschied zwischen den
-                Plänen — deshalb steht sie gross im Vordergrund. */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-              {selfServeTiers.map((t, i) => {
-                const isFree = t.tier === 'Free'
-                return (
-                  <motion.div
-                    key={t.tier}
-                    initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5 }}
-                    className={`rounded-2xl border p-5 sm:p-6 flex flex-col transition-colors ${
-                      isFree
-                        ? 'border-green/30 bg-green/[0.06] hover:bg-green/[0.09]'
-                        : 'border-white/8 bg-white/[0.03] hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <div
-                      className={`font-syne font-extrabold tracking-tight leading-none ${isFree ? 'text-green' : 'text-white'}`}
-                      style={{ fontSize: 'clamp(2.2rem, 5vw, 3rem)', fontVariantNumeric: 'tabular-nums' }}
-                    >
-                      {t.posts}
-                    </div>
-                    <div className="text-[11px] uppercase tracking-widest text-white/35 mt-1.5">
-                      Posts
-                    </div>
-
-                    <div className={`h-px my-3.5 sm:my-4 ${isFree ? 'bg-green/25' : 'bg-white/[0.13]'}`} />
-
-                    <div className="text-white font-semibold text-[15px]">{t.tier}</div>
-                    <div className="text-sm mt-0.5 mb-2.5" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      <span className={isFree ? 'text-green font-semibold' : 'text-white/85 font-medium'}>{t.preis}</span>
-                      {t.einheit && <span className="text-white/35">{t.einheit}</span>}
-                    </div>
-                    <div className="text-white/40 text-[13px] font-light leading-snug">
-                      {t.zielgruppe}
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </div>
-
-            {/* Enterprise ist kein Selbstbedienungs-Plan, sondern ein Gespräch —
-                darum eine eigene Zeile statt einer fünften Karte. */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ delay: 0.28, duration: 0.5 }}
-              className="mt-3 sm:mt-4 rounded-2xl border border-white/8 bg-white/[0.03] p-5 sm:p-6 flex flex-wrap items-center gap-x-8 gap-y-3"
-            >
-              <div className="font-syne font-extrabold text-white leading-none" style={{ fontSize: 'clamp(1.9rem, 4vw, 2.4rem)' }}>
-                ∞
-              </div>
-              <div className="flex-1 min-w-[190px]">
-                <div className="text-white font-semibold text-[15px]">{enterpriseTier.tier}</div>
-                <div className="text-white/40 text-[13px] font-light">
-                  Unbegrenzt viele Posts · {enterpriseTier.zielgruppe}
-                </div>
-              </div>
-              <div className="text-white/85 font-medium text-sm">{enterpriseTier.preis}</div>
-            </motion.div>
-
-            <p className="text-white/30 text-xs font-light mt-5">
-              Alle Preise sind Endpreise in Schweizer Franken. Monatlich kündbar.
-            </p>
-          </motion.div>
+          {/* ── Preise: dieselben Zahlen und Bedingungen wie die Preistabelle der Webseite ── */}
+          <Preise />
 
         </div>
       </section>
@@ -1029,7 +953,10 @@ export default function ComingSoonPage() {
             <div className="text-center md:text-left">
               <div className="relative w-fit mx-auto md:mx-0 font-syne font-extrabold text-xl text-ink tracking-tight mb-4">Nearby<Zogg /></div>
               <p className="text-xs text-gray-400">© 2026 Nearby · Cham, Schweiz</p>
-              <a href="/impressum" className="inline-block mt-2 text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Impressum</a>
+              <div className="flex items-center justify-center md:justify-start gap-4 mt-2">
+                <a href="/impressum" className="text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Impressum</a>
+                <a href="/datenschutz" className="text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Datenschutz</a>
+              </div>
             </div>
             <div className="flex flex-col items-center md:items-end gap-2">
               <p className="text-xs uppercase tracking-widest text-gray-400">Kontakt</p>

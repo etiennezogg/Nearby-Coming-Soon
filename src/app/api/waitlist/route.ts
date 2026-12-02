@@ -34,14 +34,15 @@ export async function POST(req: NextRequest) {
 
   const { name, email, kanton, gemeinde, role } = body
 
-  if (!name?.trim() || !email?.includes('@') || !kanton) {
+  // Kanton und Gemeinde sind im Formular «optional» (und in der Tabelle leer erlaubt): Nur Name und E-Mail sind Pflicht.
+  if (!name?.trim() || !email?.includes('@')) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 })
   }
 
   const { error } = await supabase.from('waitlist').insert({
     name: name.trim(),
     email,
-    kanton,
+    kanton: kanton || null,
     gemeinde: gemeinde || null,
     role,
   })
