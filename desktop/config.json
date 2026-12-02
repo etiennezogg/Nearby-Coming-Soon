@@ -1,0 +1,8 @@
+{
+  "startUrl": "https://nearby-launch.vercel.app/",
+  "imFensterBleiben": [
+    "*.paypal.com",
+    "vercel.com",
+    "*.vercel.com"
+  ]
+}
