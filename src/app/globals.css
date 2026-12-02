@@ -40,3 +40,11 @@ body {
   font-weight: 800; letter-spacing: 0.2em; line-height: 1;
   text-transform: uppercase; white-space: nowrap; pointer-events: none;
 }
+
+/* Eingabefelder auf Touch-Geräten (Handy, Tablet): mindestens 16 px. Darunter zoomt iPhone-Safari beim Antippen die ganze Seite heran und
+   lässt sie verschoben zurück. Am Desktop (Maus) bleibt die Schrift, wie sie gestaltet ist. Gilt für alle Felder, auch künftige. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='submit']):not([type='button']):not([type='file']):not([type='hidden']),
+  select,
+  textarea { font-size: 16px !important; }
+}

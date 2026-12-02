@@ -94,7 +94,7 @@ export default function AdminPage() {
             onChange={e => setPassword(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleLogin()}
             placeholder="Passwort"
-            className="w-full bg-white/10 border border-white/20 text-white placeholder-white/30 rounded-2xl px-5 py-3.5 text-sm outline-none focus:border-green/50 mb-3"
+            className="w-full bg-white/10 border border-white/20 text-white placeholder-white/30 rounded-2xl px-5 py-3.5 text-base outline-none focus:border-green/50 mb-3"
           />
           {authError && <p className="text-red-400 text-xs mb-3">{authError}</p>}
           <button
@@ -117,7 +117,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <span className="font-syne font-extrabold text-ink text-xl">Nearby</span>
           <span className="text-gray-400 text-sm ml-2">· Waitlist Admin</span>
@@ -130,27 +130,27 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
           {[
             { label: 'Total', value: roleCounts.total },
             { label: 'Kunden', value: roleCounts.kunde },
             { label: 'Verkäufer', value: roleCounts.verkäufer },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-2xl border border-gray-100 px-6 py-5">
+            <div key={s.label} className="bg-white rounded-2xl border border-gray-100 px-3 sm:px-6 py-4 sm:py-5">
               <div className="text-3xl font-syne font-extrabold text-ink">{s.value}</div>
-              <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">{s.label}</div>
+              <div className="text-xs text-gray-400 sm:uppercase sm:tracking-widest mt-1">{s.label}</div>
             </div>
           ))}
         </div>
 
         {/* Filters */}
-        <div className="flex gap-3 mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
           <select
             value={filterKanton}
             onChange={e => setFilterKanton(e.target.value)}
-            className="bg-white border border-gray-200 text-ink rounded-xl px-4 py-2.5 text-sm outline-none focus:border-green/40 cursor-pointer"
+            className="w-full sm:w-auto bg-white border border-gray-200 text-ink rounded-xl px-4 py-2.5 text-base outline-none focus:border-green/40 cursor-pointer"
           >
             <option value="">Alle Kantone</option>
             {kantone.map(k => <option key={k} value={k}>{k}</option>)}
@@ -158,7 +158,7 @@ export default function AdminPage() {
           <select
             value={filterRole}
             onChange={e => setFilterRole(e.target.value)}
-            className="bg-white border border-gray-200 text-ink rounded-xl px-4 py-2.5 text-sm outline-none focus:border-green/40 cursor-pointer"
+            className="w-full sm:w-auto bg-white border border-gray-200 text-ink rounded-xl px-4 py-2.5 text-base outline-none focus:border-green/40 cursor-pointer"
           >
             <option value="">Alle Rollen</option>
             <option value="kunde">Kunden</option>
@@ -167,7 +167,7 @@ export default function AdminPage() {
           {(filterKanton || filterRole) && (
             <button
               onClick={() => { setFilterKanton(''); setFilterRole('') }}
-              className="text-xs text-gray-400 hover:text-ink transition-colors px-3"
+              className="text-xs text-gray-400 hover:text-ink transition-colors px-3 py-2"
             >
               Filter zurücksetzen
             </button>
@@ -181,7 +181,7 @@ export default function AdminPage() {
           ) : data.length === 0 ? (
             <div className="text-center text-gray-400 text-sm py-12">Keine Einträge gefunden.</div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="hidden md:table w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
                   {['Name', 'E-Mail', 'Kanton', 'Gemeinde', 'Rolle', 'Datum'].map(h => (
@@ -210,6 +210,29 @@ export default function AdminPage() {
                 ))}
               </tbody>
             </table>
+          )}
+          {/* Auf dem Handy eine Liste statt der sechsspaltigen Tabelle: Die Spalten Rolle und Datum wären sonst abgeschnitten. */}
+          {!loading && data.length > 0 && (
+            <ul className="md:hidden divide-y divide-gray-100">
+              {data.map(e => (
+                <li key={e.id} className="px-4 py-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-ink font-medium text-sm break-words">{e.name ?? '—'}</div>
+                      <div className="text-gray-600 text-sm break-all">{e.email}</div>
+                    </div>
+                    <span className={`flex-shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                      e.role === 'verkäufer' ? 'bg-purple-50 text-purple-600' : 'bg-green-50 text-green-600'
+                    }`}>
+                      {e.role === 'verkäufer' ? 'Verkäufer' : 'Kunde'}
+                    </span>
+                  </div>
+                  <div className="text-gray-400 text-xs mt-1.5">
+                    {[e.gemeinde, e.kanton].filter(Boolean).join(', ') || '—'} · {formatDate(e.created_at)}
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
