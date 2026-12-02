@@ -17,7 +17,7 @@ export default function ImpressumPage() {
   return (
     <main className="min-h-screen bg-white">
       <div className="max-w-[760px] mx-auto px-5 pt-14 pb-16 md:pt-24">
-        <Link href="/" className="inline-block text-sm text-gray-400 hover:text-ink transition-colors mb-10">
+        <Link href="/" className="inline-block py-2 text-sm text-gray-400 hover:text-ink transition-colors mb-8">
           ← Zur Startseite
         </Link>
 
@@ -58,7 +58,7 @@ export default function ImpressumPage() {
           <section>
             <h2 className={h2}>Kontakt</h2>
             <p className={text}>
-              E-Mail: <a href="mailto:etiennezogg@gmail.com" className={link}>etiennezogg@gmail.com</a>
+              E-Mail: <a href="mailto:etiennezogg@gmail.com" className={`${link} inline-block py-1`}>etiennezogg@gmail.com</a>
             </p>
           </section>
 

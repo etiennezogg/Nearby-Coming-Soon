@@ -185,7 +185,9 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
     )
   }
 
-  const cls = `w-full border rounded-2xl px-5 py-3.5 text-sm outline-none transition-all ${
+  // 16 px (text-base) auch quer und am Computer: Mit weniger zoomt iPhone-Safari beim Antippen die Seite heran (auch im Querformat,
+  // wo die Breite über 640 px liegt, darum kein «sm:text-sm»).
+  const cls = `w-full border rounded-2xl px-5 py-3.5 text-base outline-none transition-all ${
     isDark
       ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-white/40 backdrop-blur-md'
       : 'bg-white border-gray-200 text-ink placeholder-gray-400 focus:border-green/40 focus:ring-2 focus:ring-green/10'
@@ -237,7 +239,9 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
    FEATURE SHOWCASE — exakt kopiert von FeatureShowcase.tsx
    ══════════════════════════════════════════════════════════ */
 
-/* Zahlen aus den Plänen (src/lib/plaene.ts), nicht von Hand: «ab CHF 29», «5 Produkte». */
+/* Zahlen aus den Plänen (src/lib/plaene.ts), nicht von Hand: «ab CHF 29», «5 Produkte».
+   Die Beschreibungen müssen auf dem Handy in drei Zeilen passen (die Folien kürzen sonst mit «…»): auf dem kleinsten Bildschirm
+   (320 px) sind das rund 120 Zeichen. Prüfen: scripts/handy-pruefen.cjs meldet gekürzten Text. */
 const planFree = PLAENE.find(p => p.id === 'free')!
 const planStarter = PLAENE.find(p => p.id === 'starter')!
 
@@ -245,25 +249,25 @@ const slides = [
   {
     step: '01', tag: 'Suchen',
     title: 'Was du brauchst.\nDirekt um die Ecke.',
-    description: 'Tippe ein Produkt ein — Nearby zeigt dir sofort welche Geschäfte es in deiner Umgebung haben. Mit Distanz, Öffnungszeiten und Echtzeit-Verfügbarkeit.',
+    description: 'Tippe ein Produkt ein — Nearby zeigt dir sofort, welche Geschäfte es in deiner Nähe haben. Mit Distanz und Öffnungszeiten.',
     accent: '#22c55e',
   },
   {
     step: '02', tag: 'Karte',
     title: 'Sieh wo es\nin deiner Nähe liegt.',
-    description: 'Die interaktive Karte zeigt dir die Geschäfte in der Umgebung. Filtere nach Kategorie; ein Tipp auf ein Geschäft zeigt Öffnungszeiten, Produkte und die Route.',
+    description: 'Die Karte zeigt dir die Geschäfte in deiner Nähe. Ein Tipp zeigt Öffnungszeiten, Produkte und die Route.',
     accent: '#3b82f6',
   },
   {
     step: '03', tag: 'Wallet',
     title: 'Alle Karten.\nEin Ort.',
-    description: 'Cumulus, IKEA Family, Gutscheine — alles digital in deiner Nearby Wallet. Barcode vorzeigen, fertig. Nie wieder Plastikstapel im Portemonnaie.',
+    description: 'Cumulus, IKEA Family, Gutscheine — alles digital in deiner Wallet. Barcode vorzeigen, fertig. Nie wieder Plastikstapel.',
     accent: '#f59e0b',
   },
   {
     step: '04', tag: 'Für Geschäfte',
     title: 'Sichtbar sein.\nOhne Aufwand.',
-    description: `Produkte hochladen wie einen Social-Media-Post — ohne Website, ohne technisches Know-how. Dein Geschäft steht gratis auf der Karte; über Produkt, Name und Ort gefunden wirst du ab ${chf(planStarter.preis as number)} pro Monat.`,
+    description: `Produkte hochladen wie bei Social Media. Gratis auf der Karte, gefunden über Produkt, Name und Ort ab ${chf(planStarter.preis as number)} im Monat.`,
     accent: '#a78bfa',
   },
 ]
@@ -586,18 +590,20 @@ function FeatureShowcase() {
           /* ── MOBILE LAYOUT ── */
           <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '0 20px 14px' }}>
             {/* Step pills */}
-            <div style={{ display: 'flex', gap: 8, paddingTop: 88, paddingBottom: 12, flexShrink: 0 }}>
+            {/* Die Striche sehen aus wie vorher (3 px hoch), tippen lassen sie sich auf 24 × 25 px und mehr: Der Knopf ist grösser als der Strich. */}
+            <div style={{ display: 'flex', paddingTop: 77, paddingBottom: 1, marginLeft: -4, flexShrink: 0 }}>
               {slides.map((_, i) => (
-                <button key={i} onClick={() => scrollToSlide(i)}
-                  style={{ height: 3, border: 'none', cursor: 'pointer', padding: 0, borderRadius: 9999, flexShrink: 0,
-                    width: i === activeIndex ? 40 : 14,
+                <button key={i} onClick={() => scrollToSlide(i)} aria-label={`Folie ${i + 1} von ${slides.length}`}
+                  style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '11px 4px', flexShrink: 0 }}>
+                  <span style={{ display: 'block', height: 3, borderRadius: 9999, width: i === activeIndex ? 40 : 16,
                     backgroundColor: i === activeIndex ? s.accent : 'rgba(255,255,255,0.15)',
                     transition: 'width 0.5s ease, background-color 0.5s ease' }} />
+                </button>
               ))}
             </div>
 
             {/* Text content */}
-            <div style={{ position: 'relative', height: 178, flexShrink: 0 }}>
+            <div style={{ position: 'relative', height: 196, flexShrink: 0 }}>
               {slides.map((slide, i) => (
                 <div key={i} style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start',
                   opacity: i === activeIndex ? 1 : 0, transform: i === activeIndex ? 'translateY(0)' : 'translateY(14px)',
@@ -637,10 +643,12 @@ function FeatureShowcase() {
           <div style={{ height: '100%', maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', padding: '0 32px' }}>
             {/* LEFT */}
             <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 40px 0 16px', borderRight: '1px solid rgba(255,255,255,0.07)' }}>
-              <div style={{ position: 'absolute', top: 76, left: 16, display: 'flex', gap: 8 }}>
+              <div style={{ position: 'absolute', top: 65, left: 12, display: 'flex' }}>
                 {slides.map((_, i) => (
-                  <button key={i} onClick={() => scrollToSlide(i)}
-                    style={{ height: 3, border: 'none', cursor: 'pointer', padding: 0, borderRadius: 9999, width: i === activeIndex ? 40 : 14, backgroundColor: i === activeIndex ? s.accent : 'rgba(255,255,255,0.15)', transition: 'width 0.5s ease, background-color 0.5s ease' }} />
+                  <button key={i} onClick={() => scrollToSlide(i)} aria-label={`Folie ${i + 1} von ${slides.length}`}
+                    style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '11px 4px' }}>
+                    <span style={{ display: 'block', height: 3, borderRadius: 9999, width: i === activeIndex ? 40 : 16, backgroundColor: i === activeIndex ? s.accent : 'rgba(255,255,255,0.15)', transition: 'width 0.5s ease, background-color 0.5s ease' }} />
+                  </button>
                 ))}
               </div>
               <div style={{ position: 'relative', height: 300 }}>
@@ -731,39 +739,46 @@ function TimedPopup() {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
-        className="fixed inset-0 z-[999] flex items-center justify-center px-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Benachrichtigung zum Start"
+        className="fixed inset-0 z-[999] overflow-y-auto overscroll-contain"
         style={{ backdropFilter: 'blur(8px)', background: 'rgba(0,0,0,0.35)' }}
         onClick={dismiss}
       >
-        <motion.div
-          key="popup-card"
-          initial={{ opacity: 0, y: 32, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 16, scale: 0.97 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden"
-          onClick={e => e.stopPropagation()}
-        >
-          <div className="h-1.5 w-full bg-green" />
-          <div className="px-6 md:px-10 pt-7 pb-8">
-            <button onClick={dismiss} className="absolute top-5 right-5 text-gray-300 hover:text-gray-500 transition-colors">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <div className="inline-flex items-center gap-1.5 bg-green/10 text-green text-xs font-medium px-3 py-1 rounded-full mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
-              Bald verfügbar in der Schweiz
+        {/* Das Fenster scrollt selbst, wenn der Bildschirm zu niedrig ist (kleine Handys, Querformat): Überschrift, Schliessen-Knopf
+            und Knopf «Benachrichtigen» sind immer erreichbar, nichts ist oben oder unten abgeschnitten. */}
+        <div className="flex min-h-full items-center justify-center px-3 py-4 sm:px-4">
+          <motion.div
+            key="popup-card"
+            initial={{ opacity: 0, y: 32, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="h-1.5 w-full bg-green" />
+            <div className="px-5 sm:px-6 md:px-10 pt-6 sm:pt-7 pb-6 sm:pb-8">
+              <button onClick={dismiss} aria-label="Schliessen" className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 transition-colors">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <div className="inline-flex items-center gap-1.5 bg-green/10 text-green text-xs font-medium px-3 py-1 rounded-full mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
+                Bald verfügbar in der Schweiz
+              </div>
+              <h3 className="font-syne font-extrabold text-ink text-2xl sm:text-3xl leading-tight tracking-tight mb-2">
+                Dein Lieblingsprodukt liegt{' '}<br className="hidden sm:block" />um die Ecke. Finde es.
+              </h3>
+              <p className="text-gray-600 text-sm font-medium leading-relaxed mb-5 sm:mb-6">
+                Kein Spam, kein Abo. Nur eine E-Mail wenn Nearby in deiner Region startet — versprochen.
+              </p>
+              <EmailSignup variant="light" />
             </div>
-            <h3 className="font-syne font-extrabold text-ink text-3xl leading-tight tracking-tight mb-2">
-              Dein Lieblingsprodukt liegt<br />um die Ecke. Finde es.
-            </h3>
-            <p className="text-gray-600 text-sm font-medium leading-relaxed mb-6">
-              Kein Spam, kein Abo. Nur eine E-Mail wenn Nearby in deiner Region startet — versprochen.
-            </p>
-            <EmailSignup variant="light" />
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </motion.div>
     </AnimatePresence>
   )
@@ -954,8 +969,8 @@ export default function ComingSoonPage() {
               <div className="relative w-fit mx-auto md:mx-0 font-syne font-extrabold text-xl text-ink tracking-tight mb-4">Nearby<Zogg /></div>
               <p className="text-xs text-gray-400">© 2026 Nearby · Cham, Schweiz</p>
               <div className="flex items-center justify-center md:justify-start gap-4 mt-2">
-                <a href="/impressum" className="text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Impressum</a>
-                <a href="/datenschutz" className="text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Datenschutz</a>
+                <a href="/impressum" className="py-2 text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Impressum</a>
+                <a href="/datenschutz" className="py-2 text-xs text-gray-500 hover:text-ink underline-offset-2 hover:underline transition-colors">Datenschutz</a>
               </div>
             </div>
             <div className="flex flex-col items-center md:items-end gap-2">
@@ -971,7 +986,7 @@ export default function ComingSoonPage() {
                   </svg>
                 </div>
               </div>
-              <a href="mailto:etiennezogg@gmail.com" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-green transition-colors group">
+              <a href="mailto:etiennezogg@gmail.com" className="inline-flex items-center gap-2 py-1.5 text-sm text-gray-500 hover:text-green transition-colors group">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-green transition-colors">
                   <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>

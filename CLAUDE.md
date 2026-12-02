@@ -1,0 +1,71 @@
+# Nearby-Coming-Soon
+
+Öffentliche Seite von Nearby (nearby-switzerland.ch) bis zum Start am 01.01.2027: Idee, Funktionen, Preise für Unternehmen,
+Warteliste, Impressum, Datenschutz. Next.js 14 (App Router), Tailwind, Framer Motion, Supabase (Tabelle der Warteliste),
+Vercel. Die eigentliche Webseite mit App und Wallet liegt in den Repositories `nearby-launch` und `nearby`; diese Seite hier
+wird von ihr abgelöst.
+
+## Wie Etienne arbeiten will
+
+- Deutsch, Schweizer Schreibweise (ss), kurze Antworten: erste Zeile = Ergebnis, dann höchstens ein paar Punkte und ein
+  konkreter nächster Schritt mit Zeitangabe. Er wiederholt sich ungern.
+- Keine Schlüssel oder Tokens in den Chat, weder lesen noch schreiben.
+- Vor Änderungen an Produktivdaten fragen (Wartelisten-Einträge, Datenbank). Er muss ausdrücklich Ja sagen.
+- Kontakt-Adresse im Impressum und in der Fusszeile: etiennezogg@gmail.com.
+- **Jede Änderung muss auf dem Handy passen — er prüft es dort zuerst und will keine Formatfehler sehen**
+  («Prüfe auch immer die Form für das Handy, damit es keine Fehler im Format gibt», 02.12.2026). Siehe «Handy-Prüfung».
+- **Nur bewerben, was es gibt.** Auf der Seite steht nichts, was nicht läuft. Funktionen, Pläne, Preise und Bedingungen
+  sind eine Kopie der Webseite (`src/lib/plaene.ts` kopiert `plaene.ts` aus nearby-launch): Ändert sich dort etwas,
+  hier im selben Zug nachziehen. Was es noch nicht gibt (Kundenkarten, Gutscheine zum Hochladen), steht in Klammern mit
+  dem Vermerk «erst später verfügbar» und ohne Haken. Unbelegte Zahlen (Nutzerzahlen, Prozente, CO₂) gehören nicht auf die Seite.
+- **Die Datenschutzerklärung (`/datenschutz`) folgt jeder Änderung** daran, was die Seite erhebt oder speichert (Formular,
+  Statistik, Cookies, Dienstleister, Speicherdauer). Der Text ist von Claude geschrieben und ist kein Rechtsrat; Etienne
+  muss ihn lesen und freigeben.
+
+## Zweige und Deployment
+
+- Vercel stellt `main` als Production auf nearby-switzerland.ch; jeder andere Zweig ergibt nur eine Vorschau. Seit
+  02.12.2026 hat `main` denselben Baum wie der Arbeitszweig `claude/practical-curie-ulpbfk` (Etienne hat am 02.12. zugestimmt,
+  `main` anzugleichen, damit die Seite von dort live geht). Beide gleich halten: auf dem Arbeitszweig arbeiten, dann `main`
+  nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen.
+- Nach dem Push das Deployment prüfen (Vercel: READY, die Adresse antwortet) und die Seite einmal ansehen.
+- **`desktop/` und `.github/workflows/desktop.yml`:** Das Programm für Mac und Windows (Electron) wird hier gebaut und liegt
+  als Release `desktop-v…` öffentlich. Der Build läuft bei jedem Push auf `main` oder den Arbeitszweig, wenn sich etwas
+  unter `desktop/` ändert, und ersetzt die Installationsdateien im Release (`--clobber`). Ein Push ohne Änderung am Programm
+  löst ihn nicht aus; will man ihn trotzdem überspringen, steht `[skip actions]` in der Commit-Nachricht.
+
+## Wo was liegt
+
+- `src/app/page.tsx` — die ganze Startseite: Einstieg, Funktionen (Folien), Für Unternehmen, Warteliste-Formular, Fenster
+  beim ersten Besuch. `src/components/Preise.tsx` — der Preisblock (liest nur aus `src/lib/plaene.ts`).
+- `src/app/impressum/`, `src/app/datenschutz/` — Rechtstexte. `src/app/admin/` (mit `src/app/api/admin/`) — Ansicht der Warteliste.
+- `src/app/api/waitlist/route.ts` — nimmt Einträge an (Pflicht: Name und E-Mail; Kanton, Gemeinde und Rolle sind frei;
+  Ratenbegrenzung und Honeypot).
+- `public/og-nearby.jpg` — Vorschaubild für geteilte Links (neu erzeugen mit `node scripts/og-bild.cjs`, siehe README).
+
+## Handy-Prüfung
+
+Vor jedem Push, der etwas an der Oberfläche ändert, läuft `scripts/handy-pruefen.cjs`. Erst den Produktions-Build starten
+(`next build`, dann `next start -p 3000`; vorher immer `pkill -f "next start"; pkill -f next-server`, sonst bedient ein alter
+Server veraltete Dateien und die Seite erscheint ohne Stil), dann:
+
+    NODE_PATH=$(npm root -g) node scripts/handy-pruefen.cjs http://localhost:3000 / /datenschutz /impressum --bilder=/tmp/handy --warte=16000
+
+Sie misst auf sechs Handygrössen (Breite 320, 360, 375, 390, 430 und quer 667 × 375): Seite breiter als der Bildschirm (nennt den
+Verursacher), Text abgeschnitten oder durch `line-clamp` gekürzt, Tippfläche unter 24 px, Eingabefeld unter 16 px (das iPhone
+zoomt beim Antippen), Fenster höher als der Bildschirm ohne Scrollen, Überschrift unter einer fixierten Leiste. «HANDY IN
+ORDNUNG» (null Fehler) ist Pflicht, bevor gepusht wird. Danach die Bilder ansehen; schiefe Abstände sieht das Skript nicht.
+`--warte=<ms>` wartet, bis das Fenster erscheint (15 Sekunden nach dem Öffnen, einmal je Sitzung); `--vor=<js>` führt vorher
+eigene Schritte aus (Beispiel: `module.exports = async (page) => { await page.click('…') }`).
+
+Regeln dahinter:
+
+- Fenster scrollen selbst: Hintergrundfläche `fixed inset-0 overflow-y-auto`, das Blatt darin mit `my-auto`; das ✕ liegt im Blatt
+  (mindestens 44 × 44 px) und ist ohne Scrollen sichtbar. Sonst sind auf kleinen Handys Knöpfe und ✕ nicht erreichbar.
+- Eingabefelder 16 px: `globals.css` setzt auf Touch-Geräten (`@media (pointer: coarse)`) jedes Feld auf 16 px, sonst zoomt das iPhone beim
+  Antippen. Neue Felder trotzdem mit `text-base` schreiben; `sm:text-sm` greift auch quer auf dem Handy (breiter als 640 px).
+- Tippflächen mindestens 44 × 44 px bei Hauptknöpfen, nie unter 24 × 24 (`py-2` oder eine unsichtbare Fläche
+  `relative after:absolute after:-inset-2 after:content-['']`; das Skript zählt sie mit).
+- Die Folien im Abschnitt «Funktionen» haben auf dem Handy einen festen Textkasten (196 px) und kürzen nach drei Zeilen:
+  Beschreibungen höchstens etwa 120 Zeichen, sonst fehlt der Schluss. Bei 320 px nachmessen.
+- Lange Wörter in grossen Überschriften bei 320 px nachmessen.

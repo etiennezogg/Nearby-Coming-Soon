@@ -31,3 +31,15 @@ Texte zu Funktionen auf der Startseite: Was dort steht, muss es auf der Webseite
 Tabelle `waitlist` in Supabase, Irland), Vercel Web Analytics und den Sitzungsspeicher des Hinweisfensters. Kommt etwas dazu,
 muss es dort stehen. Verantwortlicher, Dienstleister, Rechte und Beschwerderecht sind dieselben Angaben wie in der
 Datenschutzerklärung der Webseite.
+
+## Handy-Prüfung
+
+Die Seite muss auf dem Handy ohne Formatfehler aussehen. Vor jedem Push, der etwas an der Oberfläche ändert, prüft
+`scripts/handy-pruefen.cjs` die Seiten auf sechs Handygrössen (320, 360, 375, 390, 430 Breite und quer 667 × 375): Seite breiter
+als der Bildschirm, abgeschnittener Text, zu kleine Tippflächen, Eingabefelder unter 16 px (iPhone-Zoom), Fenster ohne Scrollen,
+Überschrift unter der Leiste. Aufruf (Produktions-Build läuft auf Port 3000, Playwright global installiert):
+
+    NODE_PATH=$(npm root -g) node scripts/handy-pruefen.cjs http://localhost:3000 / /datenschutz /impressum --bilder=/tmp/handy --warte=16000
+
+`--warte` lässt das Fenster erscheinen, das nach 15 Sekunden aufgeht. Am Ende steht «HANDY IN ORDNUNG» oder «HANDY: FEHLER
+BEHEBEN». Danach die Bilder im Ordner ansehen. Die Regeln dahinter stehen in `CLAUDE.md`.
