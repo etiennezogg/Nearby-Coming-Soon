@@ -29,7 +29,8 @@
              (ausserhalb von Behältern, die selbst scrollen oder abschneiden).
    - FEHLER  Text ist abgeschnitten (Behälter mit overflow hidden, ohne «…» und ohne Zeilenbegrenzung).
    - FEHLER  Text ist durch eine Zeilenbegrenzung («…» nach n Zeilen) gekürzt: Der Rest ist nicht zu lesen.
-             Bewusste Ausnahme (z. B. Produktnamen auf kleinen Karten, zweizeilig mit «…»): im Code das Attribut data-handy-ok="Begründung" setzen.
+             Bewusste Ausnahme (z. B. Produktnamen auf kleinen Karten, zweizeilig mit «…»; ein Blatt, das unten nur herausschaut): im Code das
+             Attribut data-handy-ok="Begründung" setzen.
    - FEHLER  Tippfläche kleiner als 24 × 24 px (WCAG 2.2, 2.5.8), ausser Links mitten im Fliesstext. Eine unsichtbare Fläche zählt mit:
              ein absolut positioniertes ::before/::after (Tailwind: «relative after:absolute after:-inset-2 after:content-['']»).
    - FEHLER  Ein Fenster oder Menü (fixiert) ist höher oder breiter als der Bildschirm und lässt sich nicht scrollen.
@@ -195,11 +196,13 @@ function aufDerSeite() {
   const scrollbar = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (/(auto|scroll)/.test(o) && p.scrollHeight > p.clientHeight + 1) return true; } return false; };
   const meldet = [];
   for (const el of fixiert) {
+    if (el.closest('[data-handy-ok]')) continue;   // bewusste Ausnahme, im Code begründet (z. B. Blatt, das unten nur herausschaut)
     const r = el.getBoundingClientRect();
     // Kinder von fixierten Flächen: die Karte im Fenster
     const kandidaten = [el, ...el.querySelectorAll(':scope > *, :scope > * > *')].filter(sichtbar);
     for (const k of kandidaten) {
       const kr = k.getBoundingClientRect();
+      if (k.closest('[data-handy-ok]')) continue;   // bewusste Ausnahme, im Code begründet
       if (kr.width < B * 0.45 && kr.height < H * 0.3) continue;  // kleine Dinge gehören nicht hierher
       // reine Dekoration (Leuchtfläche im Hintergrund): ohne Text, ohne Knopf, nicht antippbar. Dass sie über den Rand ragt, stört nicht
       if (getComputedStyle(k).pointerEvents === 'none' && !(k.innerText || '').trim() && !k.querySelector('a, button, input, select, textarea')) continue;
