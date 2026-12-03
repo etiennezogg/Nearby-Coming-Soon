@@ -7,6 +7,8 @@
 
    Aufruf:   NODE_PATH=$(npm root -g) node scripts/handy-pruefen.cjs <Adresse> [Pfad …] [Optionen]
    Beispiel: NODE_PATH=$(npm root -g) node scripts/handy-pruefen.cjs http://localhost:3000 / /impressum "/in-deiner-naehe?app=1" --warte=16000
+   Schriften: DM Sans und Plus Jakarta Sans kommen von Google Fonts (alles andere von aussen bleibt gesperrt). Fehlen sie, meldet die Prüfung einen Fehler:
+              mit der Ersatzschrift gemessen, übersieht sie Umbrüche und Überstände, die auf dem echten Handy da sind.
    Optionen: --bilder=<Ordner>   wohin die Bilder kommen (Standard: ./handy-bilder; mit --ohne-bilder gibt es keine)
              --warte=<ms>        so lange nach dem Laden warten, bevor geprüft wird (Fenster, die nach einer Zeit erscheinen)
              --grossen=a,b,c     nur diese Grössen (Namen aus der Liste unten, z. B. klein,iphone)
@@ -37,6 +39,8 @@
    - FEHLER  Ein runder Knopf oder Link mit Fläche ragt in den Innenabstand seines Behälters und klebt dadurch am Bildschirmrand
              (typisch: zwei Spalten nebeneinander, die zusammen zu breit sind).
    - FEHLER  Die erste Überschrift liegt ganz oben unter einer fixierten Leiste.
+   - FEHLER  Eine Karte, ein Bild, ein Feld oder ein Text beginnt am Seitenanfang unter der fixierten Leiste (Logo, «ZOGG», Menü).
+   - Hinweis Texte mit einem einzelnen Wort in der letzten Zeile («… Name und / Ort»); Inhalt unter 16 px unter der Leiste.
    - FEHLER  Eingabefeld mit Schrift unter 16 px: iPhone-Safari zoomt beim Antippen die Seite heran und lässt sie verschoben zurück.
    - FEHLER  Fehler in der Konsole.
    - Hinweis Tippfläche unter 44 px (Apple), Schrift unter 11 px, Inhalt breiter als sein Behälter (Text läuft über).
@@ -227,6 +231,82 @@ function aufDerSeite() {
     }
   }
 
+  // 6b. Inhalt, der am Seitenanfang unter oder dicht an der fixierten Leiste beginnt (Logo, «ZOGG», Menü): Karten, Bilder, Felder und
+  //     Texte. Ganzseitige Hintergründe dürfen unter der Leiste beginnen. Fehler seit 03.12.2026: Auf der Startseite stiess das Logo mit
+  //     «ZOGG» an die Karte, und die Karte lag 9 px unter der Leiste; die Prüfung sah nur Überschriften.
+  if (window.scrollY < 5) {
+    const leiste = alle.find(el => { if (getComputedStyle(el).position !== 'fixed') return false; const r = el.getBoundingClientRect(); return r.top >= -1 && r.top <= 1 && r.width >= B * 0.9 && r.height >= 24 && r.height <= 140; });
+    if (leiste) {
+      const lr = leiste.getBoundingClientRect();
+      const inFixiert = el => { for (let n = el; n; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return true; return false; };
+      const eigenerText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 0);
+      const deckend = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return false; const p = m[1].split(',').map(Number); return p[3] === undefined || p[3] >= 0.5; };
+      // Was man wirklich sieht: das Element, zugeschnitten auf alle Eltern mit «overflow» (Kacheln in einer Karte ragen nach oben weg, sieht man aber nicht)
+      const zugeschnitten = el => {
+        const r = el.getBoundingClientRect();
+        let top = r.top, bottom = r.bottom, left = r.left, right = r.right;
+        for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+          const c = getComputedStyle(p);
+          if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
+          const pr = p.getBoundingClientRect();
+          top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom); left = Math.max(left, pr.left); right = Math.min(right, pr.right);
+        }
+        return { top, bottom, left, right, width: right - left, height: bottom - top };
+      };
+      const unter = [], dicht = [];
+      for (const el of alle) {
+        if (leiste.contains(el) || el.contains(leiste) || inFixiert(el) || el.closest('[data-handy-ok]')) continue;
+        const r = zugeschnitten(el);
+        if (r.width < 8 || r.height < 8) continue;
+        const cs = getComputedStyle(el);
+        const voll = r.width >= B - 2 && r.left <= 1;
+        const rahmen = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && deckend(cs.borderTopColor);
+        const kasten = /^(IMG|SVG|CANVAS|VIDEO|INPUT|BUTTON|SELECT|TEXTAREA)$/i.test(el.tagName)
+          || rahmen || cs.boxShadow !== 'none'
+          || (deckend(cs.backgroundColor) && parseFloat(cs.borderTopLeftRadius) >= 8 && r.width >= 100 && r.height >= 28);
+        if (!(eigenerText(el) || (kasten && !voll))) continue;
+        if (r.top < lr.bottom - 1 && r.bottom > lr.top + 1) unter.push(el);
+        else if (r.top >= lr.bottom - 1 && r.top < lr.bottom + 16) dicht.push(el);
+      }
+      const aussen = unter.filter(el => !unter.some(o => o !== el && o.contains(el)));   // nur das äusserste Element, nicht dessen Inhalt (Kacheln in der Karte)
+      for (const el of aussen.slice(0, 3)) { const r = zugeschnitten(el); out.fehler.push({ art: 'unter-leiste', text: `${kurz(el)} beginnt bei ${Math.round(r.top)} px, die fixierte Leiste reicht bis ${Math.round(lr.bottom)} px: Der Inhalt liegt unter dem Logo oder dem Menü.` }); }
+      if (!unter.length && dicht.length) out.hinweise.push({ art: 'dicht-an-leiste', text: `${kurz(dicht[0])} beginnt nur ${Math.round(zugeschnitten(dicht[0]).top - lr.bottom)} px unter der Leiste (unter 16 px: wirkt gedrängt; die Kontoseiten beginnen 47 px darunter).` });
+    }
+  }
+
+  // 6c. Waisen (Hinweis): Texte über mehrere Zeilen, deren letzte Zeile nur ein einzelnes Wort trägt («… Name und / Ort»).
+  {
+    const waisen = [];
+    for (const el of alle) {
+      if (!/^(P|LI|DD|DT|H1|H2|H3|H4|SPAN|A|DIV)$/.test(el.tagName)) continue;
+      if ([...el.children].some(k => !/^(SPAN|B|STRONG|EM|I|BR)$/.test(k.tagName))) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'inline' || cs.whiteSpace === 'nowrap') continue;
+      const txt = (el.innerText || '').trim().replace(/\s+/g, ' ');
+      if (txt.length < 24 || txt.split(' ').length < 4) continue;
+      // Wörter mit ihrer Zeile (Oberkante) einsammeln
+      const zeilen = [];
+      const lauf = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = lauf.nextNode(); n; n = lauf.nextNode()) {
+        if (n.parentElement && n.parentElement.closest('.sr-only')) continue;
+        const re = /\S+/g; let m; let erstes = true;
+        while ((m = re.exec(n.textContent))) {
+          const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+          const r = rg.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+          // Steht vor dem Wort ein <br>, ist die Zeile gewollt (Adresse: «6330 Cham» / «Schweiz»), keine Waise
+          const nachBr = erstes && !!n.previousSibling && n.previousSibling.nodeName === 'BR'; erstes = false;
+          const z = zeilen.find(z => Math.abs(z.t - r.top) < 5);
+          if (z) z.w.push(m[0]); else zeilen.push({ t: r.top, w: [m[0]], br: nachBr });
+        }
+      }
+      if (zeilen.length < 2) continue;
+      zeilen.sort((a, b) => a.t - b.t);
+      const last = zeilen[zeilen.length - 1];
+      if (last.w.length === 1 && last.w[0].length <= 14 && !last.br) waisen.push(`«… ${zeilen[zeilen.length - 2].w.slice(-3).join(' ')} / ${last.w[0]}»`);
+    }
+    if (waisen.length) out.hinweise.push({ art: 'waisen', text: `${waisen.length} Texte enden mit einem einzelnen Wort in der letzten Zeile, z. B. ${waisen.slice(0, 3).join('; ')}` });
+  }
+
   // 7. Kleine Schrift (Hinweis)
   const winzig = alle.filter(el => hat(el) && parseFloat(getComputedStyle(el).fontSize) < 11 && !/sr-only/.test(typeof el.className === 'string' ? el.className : ''));
   if (winzig.length) out.hinweise.push({ art: 'schrift', text: `${winzig.length} Textstellen unter 11 px, z. B. ${winzig.slice(0, 3).map(el => `«${(el.innerText || '').trim().slice(0, 24)}» (${getComputedStyle(el).fontSize})`).join('; ')}` });
@@ -265,7 +345,10 @@ function aufDerSeite() {
     for (const g of GROESSEN.filter(x => WAHL.includes(x.id))) {
       const ctx = await browser.newContext({ viewport: { width: g.b, height: g.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       if (LS.length) await ctx.addInitScript(paare => { for (const [k, v] of paare) { try { localStorage.setItem(k, v); } catch (e) {} } }, LS);
-      await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, route => route.abort());  // nichts von aussen laden (Karten, Statistik)
+      /* Nichts von aussen laden (Karten, Statistik) — ausser den Schriften: Ohne sie misst die Prüfung mit der schmaleren Ersatzschrift
+         (Arial) statt mit DM Sans und Plus Jakarta Sans, und übersieht Umbrüche und Überstände, die auf dem echten Handy da sind
+         (Fehler vom 03.12.2026: Etienne sah auf dem iPhone viele Unstimmigkeiten, die diese Prüfung nicht gemeldet hatte). */
+      await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1|fonts\.googleapis\.com|fonts\.gstatic\.com)/, route => route.abort());
       if (KONTEXT) await KONTEXT(ctx, g);
       const page = await ctx.newPage();
       const konsole = [];
@@ -285,7 +368,14 @@ function aufDerSeite() {
       await warte(500);
       if (WARTE > Date.now() - start) await warte(WARTE - (Date.now() - start));
       if (VOR) { try { await VOR(page, g); } catch (e) { console.log(`  FEHLER ${pfad} · ${g.name}: Vorbereitung (--vor) schlug fehl: ${String(e.message).split('\n')[0]}`); fehlerGesamt++; } await warte(600); }
+      /* Schriften: warten, bis sie da sind, und prüfen, ob die echten geladen wurden. Sonst gilt die ganze Messung nicht. */
+      const schriftenFehlen = await page.evaluate(async () => {
+        try { await document.fonts.ready; } catch (e) {}
+        const fam = f => String(f.family).replace(/["']/g, '');
+        return ['DM Sans', 'Plus Jakarta Sans'].filter(n => ![...document.fonts].some(f => fam(f) === n && f.status === 'loaded'));
+      });
       const r = await page.evaluate(aufDerSeite);
+      if (schriftenFehlen.length) r.fehler.push({ art: 'schriften', text: `Schrift nicht geladen: ${schriftenFehlen.join(', ')}. Die Messung gilt dann für eine Ersatzschrift und sagt nichts darüber, wie es auf dem Handy aussieht (Netz zu fonts.googleapis.com und fonts.gstatic.com nötig).` });
       if (konsole.length) r.fehler.push({ art: 'konsole', text: 'Fehler in der Konsole: ' + konsole.slice(0, 2).join(' | ').slice(0, 220) });
       if (BILDER) {
         const stem = (pfad.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'start') + '_' + g.id;

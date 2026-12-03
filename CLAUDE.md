@@ -14,6 +14,9 @@ wird von ihr abgelöst.
 - Kontakt-Adresse im Impressum und in der Fusszeile: etiennezogg@gmail.com.
 - **Jede Änderung muss auf dem Handy passen — er prüft es dort zuerst und will keine Formatfehler sehen**
   («Prüfe auch immer die Form für das Handy, damit es keine Fehler im Format gibt», 02.12.2026). Siehe «Handy-Prüfung».
+- **Keine Bilder und Screenshots an Etienne schicken** («schik mir nicht immer Bilder, ich schaue mir das gerne selber an»,
+  03.12.2026). Bilder der Seite erzeuge und prüfe ich selbst; er öffnet sie auf seinem Handy. Die Antwort nennt, was sich geändert hat
+  und wo er hinschauen soll, ohne Dateien anzuhängen.
 - **Nur bewerben, was es gibt.** Auf der Seite steht nichts, was nicht läuft. Funktionen, Pläne, Preise und Bedingungen
   sind eine Kopie der Webseite (`src/lib/plaene.ts` kopiert `plaene.ts` aus nearby-launch): Ändert sich dort etwas,
   hier im selben Zug nachziehen. Was es noch nicht gibt (Kundenkarten, Gutscheine zum Hochladen), steht in Klammern mit
@@ -54,10 +57,15 @@ Server veraltete Dateien und die Seite erscheint ohne Stil), dann:
 
     NODE_PATH=$(npm root -g) node scripts/handy-pruefen.cjs http://localhost:3000 / /datenschutz /impressum --bilder=/tmp/handy --warte=16000
 
-Sie misst auf sechs Handygrössen (Breite 320, 360, 375, 390, 430 und quer 667 × 375): Seite breiter als der Bildschirm (nennt den
-Verursacher), Text abgeschnitten oder durch `line-clamp` gekürzt, Tippfläche unter 24 px, Eingabefeld unter 16 px (das iPhone
-zoomt beim Antippen), Fenster höher als der Bildschirm ohne Scrollen, Überschrift unter einer fixierten Leiste. «HANDY IN
-ORDNUNG» (null Fehler) ist Pflicht, bevor gepusht wird. Danach die Bilder ansehen; schiefe Abstände sieht das Skript nicht.
+Sie misst auf sechs Handygrössen (Breite 320, 360, 375, 390, 430 und quer 667 × 375) **mit den echten Schriften** (Plus Jakarta Sans
+und DM Sans von Google Fonts; das Skript lässt sie zu und meldet «Schrift nicht geladen» als Fehler, wenn sie fehlen: Mit der
+schmaleren Ersatzschrift sah am 03.12.2026 alles «in Ordnung» aus, während sein iPhone Fehler zeigte). Fehler: Seite breiter als der
+Bildschirm (nennt den Verursacher), Text abgeschnitten oder durch `line-clamp` gekürzt, Tippfläche unter 24 px, Eingabefeld unter
+16 px (das iPhone zoomt beim Antippen), Fenster höher als der Bildschirm ohne Scrollen, Überschrift, Karte, Bild oder Feld unter einer
+fixierten Leiste (`unter-leiste`). Hinweise, keine Fehler, aber ansehen: Inhalt weniger als 16 px unter der Leiste
+(`dicht-an-leiste`), einzelnes Wort in der letzten Zeile (`waisen`), Tippfläche unter 44 px, Schrift unter 11 px. «HANDY IN
+ORDNUNG» (null Fehler) ist Pflicht, bevor gepusht wird. Danach die Bilder selbst ansehen (nicht an Etienne schicken); schiefe
+Abstände sieht das Skript nicht.
 `--warte=<ms>` wartet, bis das Fenster erscheint (15 Sekunden nach dem Öffnen, einmal je Sitzung); `--vor=<js>` führt vorher
 eigene Schritte aus (Beispiel: `module.exports = async (page) => { await page.click('…') }`).
 
@@ -72,4 +80,9 @@ Regeln dahinter:
 - Die Folien im Abschnitt «Funktionen» haben auf dem Handy einen festen Textkasten (196 px) und kürzen nach drei Zeilen:
   Beschreibungen höchstens etwa 120 Zeichen, sonst fehlt der Schluss. Bei 320 px nachmessen.
 - Lange Wörter in grossen Überschriften bei 320 px nachmessen.
+- Umbruch am Handy: `globals.css` setzt unter 768 px `text-wrap: balance` am `body` (erbt): Bis sechs Zeilen werden etwa gleich lang,
+  kein einzelnes Wort bleibt in der letzten Zeile; längere Texte brechen wie bisher. Nicht `pretty` nehmen: Es ergab in Chrome
+  dieselben Umbrüche wie ohne (gemessen 03.12.2026). Knöpfe stehen am Handy
+  untereinander in voller Breite, nebeneinander erst ab `sm`. Das Fenster beim ersten Besuch hat `py-3` (bei 360 × 740 passt es
+  sonst nicht ohne Scrollen).
 - Eine bewusste Ausnahme vom Skript (z. B. ein absichtlich gekürzter Text) steht im Code mit `data-handy-ok="Begründung"`.
