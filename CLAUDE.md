@@ -17,7 +17,10 @@ wird von ihr abgelöst.
 - **Nur bewerben, was es gibt.** Auf der Seite steht nichts, was nicht läuft. Funktionen, Pläne, Preise und Bedingungen
   sind eine Kopie der Webseite (`src/lib/plaene.ts` kopiert `plaene.ts` aus nearby-launch): Ändert sich dort etwas,
   hier im selben Zug nachziehen. Was es noch nicht gibt (Kundenkarten, Gutscheine zum Hochladen), steht in Klammern mit
-  dem Vermerk «erst später verfügbar» und ohne Haken. Unbelegte Zahlen (Nutzerzahlen, Prozente, CO₂) gehören nicht auf die Seite.
+  dem Vermerk «erst später verfügbar» und ohne Haken. Unbelegte Zahlen (Nutzerzahlen, Prozente, CO₂) gehören nicht auf die Seite. Die Zahlen auf der Startseite (Zahlenleiste, «Warum Nearby?») haben je eine Quelle; sie steht im Kommentar bei `stats`
+  in `src/app/page.tsx` und unter der Leiste (Stand 03.12.2026: 33'000+ Unternehmen im Detailhandel, Ø 613 m zum nächsten
+  Lebensmittelgeschäft, 113 g CO₂ pro Autokilometer). Neue Zahl: erst die Quelle, dann die Seite; dieselben Zahlen stehen in der
+  Webseite (`Stats.tsx`, `EcoBand.tsx`), dort im selben Zug mitziehen.
 - **Die Datenschutzerklärung (`/datenschutz`) folgt jeder Änderung** daran, was die Seite erhebt oder speichert (Formular,
   Statistik, Cookies, Dienstleister, Speicherdauer). Der Text ist von Claude geschrieben und ist kein Rechtsrat; Etienne
   muss ihn lesen und freigeben.

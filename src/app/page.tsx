@@ -696,11 +696,15 @@ function FeatureShowcase() {
 
 // Die Pläne und ihre Preise stehen in src/lib/plaene.ts (Kopie der Webseite), der Block in src/components/Preise.tsx.
 
+/* Nur Zahlen mit Beleg (Etienne, 03.12.2026: «überprüfe die Werte und korrigiere sie»). Quellen:
+   33'000+ = Unternehmen im Schweizer Detailhandel 2022 (Mehrwertsteuerstatistik, nach Statista; gezählt sind Unternehmen, nicht Läden);
+   613 m = BFS-Atlas 2021, durchschnittliche Distanz zum nächsten Lebensmittelgeschäft (nach Wohnbevölkerung gewichtet);
+   113 g = BFE, neu zugelassene Personenwagen 2023 (112.7 g CO₂ pro km, nur Auspuff; der Bestand stösst eher mehr aus).
+   10 km × 112.7 g = 1.13 kg. Eine Zahl ohne Quelle gehört nicht auf die Seite (siehe CLAUDE.md). */
 const stats = [
-  { value: '60\'000+', label: 'Läden & Hofläden in der Schweiz' },
-  { value: '1 Mio.+', label: 'Produkte im Schweizer Handel' },
-  { value: '2.4 kg', label: 'CO₂ gespart pro Einkauf' },
-  { value: '∅ 330 m', label: 'Distanz zum nächsten Laden' },
+  { value: '33\'000+', label: 'Unternehmen im Schweizer Detailhandel' },
+  { value: '∅ 613 m', label: 'zum nächsten Lebensmittelgeschäft' },
+  { value: '113 g', label: 'CO₂ spart jeder Autokilometer weniger' },
 ]
 
 
@@ -820,7 +824,7 @@ export default function ComingSoonPage() {
           </motion.p>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65 }}
             className="text-white/70 font-light leading-relaxed max-w-2xl mx-auto" style={{ fontSize: 'clamp(1.05rem, 1.8vw, 1.3rem)' }}>
-            Dein Lieblingsprodukt ist längst um die Ecke. Du hast es bloss noch nie gefunden — weil über 60'000 Läden und Hofläden in der Schweiz kein digitales Schaufenster haben. Das ändert sich jetzt.
+            Dein Lieblingsprodukt ist längst um die Ecke. Du hast es bloss noch nie gefunden — weil viele kleine Läden und Hofläden digital kaum sichtbar sind. Das ändert sich jetzt.
           </motion.p>
         </motion.div>
         <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2" initial={{ opacity: 0 }}
@@ -837,9 +841,9 @@ export default function ComingSoonPage() {
           <p className="text-xs uppercase tracking-widest text-gray-400 mb-4">Die Vision</p>
           <h2 className="font-syne font-extrabold text-ink tracking-tight leading-tight mb-8" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)' }}>Warum Nearby?</h2>
           <div className="space-y-5 text-gray-600 font-light leading-relaxed text-base md:text-lg max-w-3xl">
-            <p className="text-xl md:text-2xl font-medium text-ink leading-snug">Das Produkt das du suchst liegt oft nur 500 Meter entfernt. Du weisst es bloss nicht.</p>
-            <p>89% der Schweizer:innen kaufen lieber lokal als online — aber sie finden die lokalen Angebote nicht. Also wird online bestellt — oft im Ausland. Dabei wäre das gleiche Produkt direkt um die Ecke verfügbar.</p>
-            <p>Über <strong className="text-ink font-medium">50'000 Läden, Hofläden und Bäckereien</strong> in der Schweiz haben kein digitales Schaufenster. Nearby gibt ihnen eines — und dir die Möglichkeit, ihr Angebot in Sekunden zu finden.</p>
+            <p className="text-xl md:text-2xl font-medium text-ink leading-snug">Das Produkt, das du suchst, liegt oft nur ein paar Hundert Meter entfernt. Du weisst es bloss nicht.</p>
+            <p>Wer lokal einkaufen will, findet die Angebote oft nicht. Also wird online bestellt — oft im Ausland. Dabei wäre das gleiche Produkt direkt um die Ecke verfügbar.</p>
+            <p><strong className="text-ink font-medium">Nur rund ein Drittel der Schweizer KMU</strong> hat eine eigene Website (Localsearch/HSLU, 2025). Nearby gibt jedem Laden ein digitales Schaufenster — und dir die Möglichkeit, das Angebot in Sekunden zu finden.</p>
             <p>Kein Warten. Keine Liefergebühren. Einfach suchen, hingehen, kaufen.</p>
           </div>
         </motion.div>
@@ -847,14 +851,22 @@ export default function ComingSoonPage() {
 
       {/* STATS */}
       <section className="py-20 px-6 bg-white">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-y-12 gap-x-8">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-y-12 gap-x-8">
           {stats.map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.5 }}
               className="flex flex-col gap-2">
               <div className="font-syne font-extrabold tracking-tight text-ink leading-none" style={{ fontSize: 'clamp(2rem, 3.5vw, 2.8rem)' }}>{s.value}</div>
-              <div className="text-xs text-gray-400 uppercase tracking-widest leading-snug max-w-[160px]">{s.label}</div>
+              <div className="text-xs text-gray-400 uppercase tracking-widest leading-snug max-w-[220px]">{s.label}</div>
             </motion.div>
           ))}
+        </div>
+        <div className="max-w-5xl mx-auto mt-14 space-y-3">
+          <p className="text-sm md:text-base text-gray-600 font-light leading-relaxed">
+            Ein Einkaufsweg von 10 km mit dem Auto (hin und zurück) verursacht rund 1.1 kg CO₂. Wer zu Fuss in den Laden um die Ecke geht, spart sie.
+          </p>
+          <p className="text-xs text-gray-400 leading-relaxed">
+            Quellen: Statista (Mehrwertsteuerstatistik 2022), BFS 2021, BFE 2023.
+          </p>
         </div>
       </section>
 
