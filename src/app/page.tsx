@@ -752,7 +752,7 @@ function TimedPopup() {
       >
         {/* Das Fenster scrollt selbst, wenn der Bildschirm zu niedrig ist (kleine Handys, Querformat): Überschrift, Schliessen-Knopf
             und Knopf «Benachrichtigen» sind immer erreichbar, nichts ist oben oder unten abgeschnitten. */}
-        <div className="flex min-h-full items-center justify-center px-3 py-4 sm:px-4">
+        <div className="flex min-h-full items-center justify-center px-3 py-3 sm:px-4 sm:py-4">
           <motion.div
             key="popup-card"
             initial={{ opacity: 0, y: 32, scale: 0.95 }}

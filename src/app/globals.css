@@ -48,3 +48,11 @@ body {
   select,
   textarea { font-size: 16px !important; }
 }
+
+/* Am Handy sind alle Texte ausgeglichen: Bis zu sechs Zeilen werden etwa gleich lang, es bleibt kein einzelnes Wort in der letzten Zeile
+   («… Name und / Ort»). Längere Texte brechen wie bisher; Browser, die «balance» nicht kennen, auch. «pretty» wäre die mildere Wahl, tut in
+   Chrome aber nichts (gleiche Umbrüche wie ohne, am 03.12.2026 gemessen); die Eigenschaft erbt, darum genügt sie hier am «body».
+   Dazu die Prüfung «Waisen» in scripts/handy-pruefen.cjs. Seit 03.12.2026 (Etienne: Unstimmigkeiten am Handy). */
+@media (max-width: 767px) {
+  body { text-wrap: balance; }
+}
