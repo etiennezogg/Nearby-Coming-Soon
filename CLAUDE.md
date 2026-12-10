@@ -63,8 +63,10 @@ und DM Sans von Google Fonts; das Skript lässt sie zu und meldet «Schrift nich
 schmaleren Ersatzschrift sah am 03.12.2026 alles «in Ordnung» aus, während sein iPhone Fehler zeigte). Fehler: Seite breiter als der
 Bildschirm (nennt den Verursacher), Text abgeschnitten oder durch `line-clamp` gekürzt, Tippfläche unter 24 px, Eingabefeld unter
 16 px (das iPhone zoomt beim Antippen), Fenster höher als der Bildschirm ohne Scrollen, Überschrift, Karte, Bild oder Feld unter einer
-fixierten Leiste (`unter-leiste`). Hinweise, keine Fehler, aber ansehen: Inhalt weniger als 16 px unter der Leiste
-(`dicht-an-leiste`), einzelnes Wort in der letzten Zeile (`waisen`), Tippfläche unter 44 px, Schrift unter 11 px. «HANDY IN
+fixierten Leiste (`unter-leiste`), Schrift praktisch nicht zu lesen (`kontrast`: unter 1.6 : 1 gegen den Grund, auf dem sie steht;
+seit 10.12.2026). Hinweise, keine Fehler, aber ansehen: Inhalt weniger als 16 px unter der Leiste
+(`dicht-an-leiste`), einzelnes Wort in der letzten Zeile (`waisen`), Tippfläche unter 44 px, Schrift unter 11 px, Kontrast unter 3 : 1
+(`kontrast-schwach`). «HANDY IN
 ORDNUNG» (null Fehler) ist Pflicht, bevor gepusht wird. Danach die Bilder selbst ansehen (nicht an Etienne schicken); schiefe
 Abstände sieht das Skript nicht.
 `--warte=<ms>` wartet, bis das Fenster erscheint (15 Sekunden nach dem Öffnen, einmal je Sitzung); `--vor=<js>` führt vorher
