@@ -33,7 +33,7 @@ wird von ihr abgelöst.
 - Vercel stellt `main` als Production auf nearby-switzerland.ch; jeder andere Zweig ergibt nur eine Vorschau. Seit
   02.12.2026 hat `main` denselben Baum wie der Arbeitszweig `claude/practical-curie-ulpbfk` (Etienne hat am 02.12. zugestimmt,
   `main` anzugleichen, damit die Seite von dort live geht). Beide gleich halten: auf dem Arbeitszweig arbeiten, dann `main`
-  nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen.
+  nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen. (Anders bei `nearby` und `nearby-launch`: Etienne, 10.12.2026: «immer gleich live schalten, die Seiten sind ja noch nicht offiziell».)
 - Nach dem Push das Deployment prüfen (Vercel: READY, die Adresse antwortet) und die Seite einmal ansehen.
 - **`desktop/` und `.github/workflows/desktop.yml`:** Das Programm für Mac und Windows (Electron) wird hier gebaut und liegt
   als Release `desktop-v…` öffentlich. Der Build läuft bei jedem Push auf `main` oder den Arbeitszweig, wenn sich etwas
