@@ -19,7 +19,8 @@ wird von ihr abgelöst.
   und wo er hinschauen soll, ohne Dateien anzuhängen.
 - **Nur bewerben, was es gibt.** Auf der Seite steht nichts, was nicht läuft. Funktionen, Pläne, Preise und Bedingungen
   sind eine Kopie der Webseite (`src/lib/plaene.ts` kopiert `plaene.ts` aus nearby-launch): Ändert sich dort etwas,
-  hier im selben Zug nachziehen. Was es noch nicht gibt (Kundenkarten, Gutscheine zum Hochladen), steht in Klammern mit
+  hier im selben Zug nachziehen. Prüfen (vor jedem Push, der Pläne, Preise oder Werbetexte berührt):
+  `PLAENE_QUELLE=/pfad/zu/nearby-launch node scripts/preise-pruefen.cjs` — vergleicht die Kopie mit der Quelle und prüft die Texte der Seite. Was es noch nicht gibt (Kundenkarten, Gutscheine zum Hochladen), steht in Klammern mit
   dem Vermerk «erst später verfügbar» und ohne Haken. Unbelegte Zahlen (Nutzerzahlen, Prozente, CO₂) gehören nicht auf die Seite. Die Zahlen auf der Startseite (Zahlenleiste, «Warum Nearby?») haben je eine Quelle; sie steht im Kommentar bei `stats`
   in `src/app/page.tsx` und unter der Leiste (Stand 03.12.2026: 33'000+ Unternehmen im Detailhandel, Ø 613 m zum nächsten
   Lebensmittelgeschäft, 113 g CO₂ pro Autokilometer). Neue Zahl: erst die Quelle, dann die Seite; dieselben Zahlen stehen in der
@@ -33,8 +34,11 @@ wird von ihr abgelöst.
 - Vercel stellt `main` als Production auf nearby-switzerland.ch; jeder andere Zweig ergibt nur eine Vorschau. Seit
   02.12.2026 hat `main` denselben Baum wie der Arbeitszweig `claude/practical-curie-ulpbfk` (Etienne hat am 02.12. zugestimmt,
   `main` anzugleichen, damit die Seite von dort live geht). Beide gleich halten: auf dem Arbeitszweig arbeiten, dann `main`
-  nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen.
-- Nach dem Push das Deployment prüfen (Vercel: READY, die Adresse antwortet) und die Seite einmal ansehen.
+  nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen. (Anders bei `nearby` und `nearby-launch`: Etienne, 10.12.2026: «immer gleich live schalten, die Seiten sind ja noch nicht offiziell».)
+- **Mit Commit und Push ist es für mich erledigt** (Etienne, 10.12.2026: «Du musst nur die Änderung pushen und committen und dann
+  ist es für dich erledigt! Dies ist von nun an eine Regel!»): Das Deployment bei Vercel nicht abwarten und nicht prüfen, die
+  Live-Seite nicht ansehen. Geprüft wird vorher (Build, Handy-Prüfung). Testergebnisse und Messwerte breite ich nicht aus
+  («ich brauche das Ergebnis auch nicht zu sehen!!!»): nach dem Push eine kurze Meldung, was sich geändert hat, und Schluss.
 - **`desktop/` und `.github/workflows/desktop.yml`:** Das Programm für Mac und Windows (Electron) wird hier gebaut und liegt
   als Release `desktop-v…` öffentlich. Der Build läuft bei jedem Push auf `main` oder den Arbeitszweig, wenn sich etwas
   unter `desktop/` ändert, und ersetzt die Installationsdateien im Release (`--clobber`). Ein Push ohne Änderung am Programm
@@ -62,8 +66,10 @@ und DM Sans von Google Fonts; das Skript lässt sie zu und meldet «Schrift nich
 schmaleren Ersatzschrift sah am 03.12.2026 alles «in Ordnung» aus, während sein iPhone Fehler zeigte). Fehler: Seite breiter als der
 Bildschirm (nennt den Verursacher), Text abgeschnitten oder durch `line-clamp` gekürzt, Tippfläche unter 24 px, Eingabefeld unter
 16 px (das iPhone zoomt beim Antippen), Fenster höher als der Bildschirm ohne Scrollen, Überschrift, Karte, Bild oder Feld unter einer
-fixierten Leiste (`unter-leiste`). Hinweise, keine Fehler, aber ansehen: Inhalt weniger als 16 px unter der Leiste
-(`dicht-an-leiste`), einzelnes Wort in der letzten Zeile (`waisen`), Tippfläche unter 44 px, Schrift unter 11 px. «HANDY IN
+fixierten Leiste (`unter-leiste`), Schrift praktisch nicht zu lesen (`kontrast`: unter 1.6 : 1 gegen den Grund, auf dem sie steht;
+seit 10.12.2026). Hinweise, keine Fehler, aber ansehen: Inhalt weniger als 16 px unter der Leiste
+(`dicht-an-leiste`), einzelnes Wort in der letzten Zeile (`waisen`), Tippfläche unter 44 px, Schrift unter 11 px, Kontrast unter 3 : 1
+(`kontrast-schwach`). «HANDY IN
 ORDNUNG» (null Fehler) ist Pflicht, bevor gepusht wird. Danach die Bilder selbst ansehen (nicht an Etienne schicken); schiefe
 Abstände sieht das Skript nicht.
 `--warte=<ms>` wartet, bis das Fenster erscheint (15 Sekunden nach dem Öffnen, einmal je Sitzung); `--vor=<js>` führt vorher

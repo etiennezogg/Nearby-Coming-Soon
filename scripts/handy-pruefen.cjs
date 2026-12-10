@@ -43,7 +43,11 @@
    - Hinweis Texte mit einem einzelnen Wort in der letzten Zeile («… Name und / Ort»); Inhalt unter 16 px unter der Leiste.
    - FEHLER  Eingabefeld mit Schrift unter 16 px: iPhone-Safari zoomt beim Antippen die Seite heran und lässt sie verschoben zurück.
    - FEHLER  Fehler in der Konsole.
-   - Hinweis Tippfläche unter 44 px (Apple), Schrift unter 11 px, Inhalt breiter als sein Behälter (Text läuft über).
+   - FEHLER  Schrift praktisch nicht zu lesen: Kontrast gegen ihren Grund unter 1.6 : 1 (Etienne, 10.12.2026: im Bestätigungs-Dialog stand
+             «Abbrechen» weiss auf Hellgrau, ein «wichtiges Detail»). Gemessen wie bei WCAG, mit dem Grund, auf dem der Text wirklich steht
+             (halbdurchsichtige Flächen werden gemischt). Nicht gemessen wird Text auf Bild, Karte oder Verlauf. Bewusste Ausnahme: data-handy-ok.
+   - Hinweis Tippfläche unter 44 px (Apple), Schrift unter 11 px, Inhalt breiter als sein Behälter (Text läuft über),
+             Kontrast unter 3 : 1 (WCAG verlangt 4.5 : 1, für grosse Schrift 3 : 1).
    Grössen: Klein 320 × 568 (iPhone SE alt, kleine Androids), Android 360 × 740, iPhone SE 375 × 667, iPhone 390 × 844,
    Gross 430 × 932 (Pro Max), Quer 667 × 375. */
 const fs = require('fs');
@@ -333,6 +337,49 @@ function aufDerSeite() {
   }
   // nur die äussersten melden (ein Knopf je Spalte reicht)
   for (const el of klebend.slice(0, 3)) { const r = el.getBoundingClientRect(); out.fehler.push({ art: 'klebt-am-rand', text: `${kurz(el)} klebt am Bildschirmrand (von ${Math.round(r.left)} bis ${Math.round(r.right)} px bei ${B} px Breite): Er ragt in den Innenabstand seines Behälters.` }); }
+
+  // 9. Lesbarkeit: Schrift gegen den Grund, auf dem sie steht (WCAG-Kontrast). Fehler unter 1.6 : 1 (praktisch unleserlich), Hinweis unter 3 : 1.
+  {
+    const parse = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; const v = m[1].split(',').map(x => parseFloat(x)); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+    const mixe = (o, u) => ({ r: o.r * o.a + u.r * (1 - o.a), g: o.g * o.a + u.g * (1 - o.a), b: o.b * o.a + u.b * (1 - o.a), a: 1 });
+    const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const eigenerText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 0);
+    const fehlerK = [], schwach = [];
+    for (const el of alle) {
+      if (!eigenerText(el) || /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|CANVAS|SVG|IMG)$/i.test(el.tagName)) continue;
+      if (el.closest('[data-handy-ok], [inert]') || (typeof el.className === 'string' && /sr-only/.test(el.className))) continue;
+      const cs = getComputedStyle(el);
+      let deck = 1;
+      for (let a = el; a && a !== document.documentElement; a = a.parentElement) deck *= parseFloat(getComputedStyle(a).opacity);
+      if (deck < 0.5) continue;   // blendet gerade ein oder aus, oder ist ausgegraut gemeint
+      const fg0 = parse(cs.color);
+      if (!fg0 || fg0.a * deck < 0.3) continue;
+      // Text über Bild, Karte oder Verlauf: Der Grund lässt sich nicht aus Farben lesen.
+      const r = el.getBoundingClientRect();
+      const stapel = document.elementsFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1));
+      if (r.top < 0 || r.bottom > window.innerHeight + 4000) { /* ausserhalb des Bildschirms: nur die Elternkette zählt */ }
+      else if (stapel.some(e => /^(IMG|VIDEO|CANVAS|PICTURE)$/i.test(e.tagName) || (e !== document.documentElement && e !== document.body && getComputedStyle(e).backgroundImage !== 'none'))) continue;
+      const schichten = []; let bildImWeg = false;
+      for (let a = el; a; a = a.parentElement) {
+        const ac = getComputedStyle(a);
+        if (ac.backgroundImage !== 'none') { bildImWeg = true; break; }
+        const bg = parse(ac.backgroundColor);
+        if (bg && bg.a > 0) { schichten.push(bg); if (bg.a >= 0.99) break; }
+      }
+      if (bildImWeg) continue;
+      let grund = { r: 255, g: 255, b: 255, a: 1 };
+      for (const sch of schichten.reverse()) grund = mixe(sch, grund);
+      const fg = mixe({ r: fg0.r, g: fg0.g, b: fg0.b, a: fg0.a * deck }, grund);
+      const l1 = lum(fg), l2 = lum(grund);
+      const k = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      const px = parseFloat(cs.fontSize), gross = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+      const text = `${kurz(el)}: ${Math.round(k * 10) / 10} : 1 (Schrift rgb(${Math.round(fg.r)}, ${Math.round(fg.g)}, ${Math.round(fg.b)}) auf rgb(${Math.round(grund.r)}, ${Math.round(grund.g)}, ${Math.round(grund.b)}))`;
+      if (k < 1.6) fehlerK.push(text);
+      else if (k < (gross ? 2 : 3)) schwach.push(text);
+    }
+    for (const t of fehlerK.slice(0, 4)) out.fehler.push({ art: 'kontrast', text: `Schrift kaum zu lesen, Kontrast ${t}` });
+    if (schwach.length) out.hinweise.push({ art: 'kontrast-schwach', text: `${schwach.length} Texte mit Kontrast unter 3 : 1, z. B. ${schwach.slice(0, 2).join('; ')}` });
+  }
 
   out.mass = { seite: de.scrollWidth, fenster: B, hoehe: de.scrollHeight };
   return out;
