@@ -35,7 +35,10 @@ wird von ihr abgelöst.
   02.12.2026 hat `main` denselben Baum wie der Arbeitszweig `claude/practical-curie-ulpbfk` (Etienne hat am 02.12. zugestimmt,
   `main` anzugleichen, damit die Seite von dort live geht). Beide gleich halten: auf dem Arbeitszweig arbeiten, dann `main`
   nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen. (Anders bei `nearby` und `nearby-launch`: Etienne, 10.12.2026: «immer gleich live schalten, die Seiten sind ja noch nicht offiziell».)
-- Nach dem Push das Deployment prüfen (Vercel: READY, die Adresse antwortet) und die Seite einmal ansehen.
+- **Mit Commit und Push ist es für mich erledigt** (Etienne, 10.12.2026: «Du musst nur die Änderung pushen und committen und dann
+  ist es für dich erledigt! Dies ist von nun an eine Regel!»): Das Deployment bei Vercel nicht abwarten und nicht prüfen, die
+  Live-Seite nicht ansehen. Geprüft wird vorher (Build, Handy-Prüfung). Testergebnisse und Messwerte breite ich nicht aus
+  («ich brauche das Ergebnis auch nicht zu sehen!!!»): nach dem Push eine kurze Meldung, was sich geändert hat, und Schluss.
 - **`desktop/` und `.github/workflows/desktop.yml`:** Das Programm für Mac und Windows (Electron) wird hier gebaut und liegt
   als Release `desktop-v…` öffentlich. Der Build läuft bei jedem Push auf `main` oder den Arbeitszweig, wenn sich etwas
   unter `desktop/` ändert, und ersetzt die Installationsdateien im Release (`--clobber`). Ein Push ohne Änderung am Programm
