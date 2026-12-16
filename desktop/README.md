@@ -58,8 +58,11 @@ eigenen Domain ohne Login entfällt das.
 Ohne Zertifikate sind die Dateien **nicht signiert**. Das Programm funktioniert, aber das System warnt beim
 ersten Öffnen:
 
-- **Mac:** «Apple konnte nicht prüfen, ob Nearby frei von Schadsoftware ist.» → Systemeinstellungen →
-  Datenschutz & Sicherheit → unten **Trotzdem öffnen**.
+- **Mac:** «Apple konnte nicht überprüfen, ob „Nearby“ frei von Schadsoftware ist.» → Systemeinstellungen →
+  Datenschutz & Sicherheit → Sicherheit → **Dennoch öffnen** (so heisst der Knopf auf Deutsch; er erscheint erst, nachdem man das
+  Programm einmal öffnen wollte, und nur etwa eine Stunde lang; «Öffnen» im Kontextmenü gibt es seit macOS 15 nicht mehr).
+  Heisst die Meldung stattdessen «… ist beschädigt und kann nicht geöffnet werden», hilft im Terminal
+  `xattr -dr com.apple.quarantine /Applications/Nearby.app` (die Webseite zeigt das unter der Anleitung an).
 - **Windows:** «Der Computer wurde durch Windows geschützt» → **Weitere Informationen** → **Trotzdem ausführen**.
 
 Das ist für den Start in Ordnung, für Kundinnen und Kunden zum Launch nicht schön. Wegzubekommen ist es mit:

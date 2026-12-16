@@ -129,7 +129,7 @@ function MapMockup() {
 }
 
 /* ── EmailSignup ── */
-function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
+function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' | 'fenster' }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [kanton, setKanton] = useState('')
@@ -170,12 +170,14 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
   }
 
   const isDark = variant === 'dark'
+  /* «fenster»: die ruhige Gestaltung der Fenster (Etienne, 15.12.2026): Off-White, Haarlinie, Anthrazit, keine Farbe. */
+  const isFenster = variant === 'fenster'
 
   if (submitted) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 280 }}
-        className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-medium shadow-lg ${isDark ? 'bg-white/20 text-white border border-white/30 backdrop-blur-md' : 'bg-green-light text-green'}`}
+        className={`inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium ${isFenster ? 'rounded-[18px] border border-linie bg-white text-charcoal' : `rounded-full shadow-lg ${isDark ? 'bg-white/20 text-white border border-white/30 backdrop-blur-md' : 'bg-green-light text-green'}`}`}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
@@ -187,22 +189,24 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
 
   // 16 px (text-base) auch quer und am Computer: Mit weniger zoomt iPhone-Safari beim Antippen die Seite heran (auch im Querformat,
   // wo die Breite über 640 px liegt, darum kein «sm:text-sm»).
-  const cls = `w-full border rounded-2xl px-5 py-3.5 text-base outline-none transition-all ${
-    isDark
-      ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-white/40 backdrop-blur-md'
-      : 'bg-white border-gray-200 text-ink placeholder-gray-400 focus:border-green/40 focus:ring-2 focus:ring-green/10'
+  const cls = `w-full border px-5 py-3.5 text-base outline-none transition-all ${
+    isFenster
+      ? 'rounded-[16px] bg-white border-linie text-charcoal placeholder-gray-400 focus:border-charcoal'
+      : isDark
+        ? 'rounded-2xl bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-white/40 backdrop-blur-md'
+        : 'rounded-2xl bg-white border-gray-200 text-ink placeholder-gray-400 focus:border-green/40 focus:ring-2 focus:ring-green/10'
   }`
 
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Rolle-Toggle */}
-      <div className={`flex rounded-2xl p-1 ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}>
+      <div className={`flex p-1 ${isFenster ? 'rounded-[20px] border border-linie bg-white' : `rounded-2xl ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}`}>
         {(['kunde', 'verkäufer'] as const).map(r => (
           <button key={r} onClick={() => setRole(r)} type="button"
-            className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            className={`flex-1 text-sm font-medium transition-all ${isFenster ? 'min-h-[44px] rounded-[14px]' : 'py-2.5 rounded-xl'} ${
               role === r
-                ? isDark ? 'bg-white text-ink shadow-sm' : 'bg-white text-ink shadow-sm'
-                : isDark ? 'text-white/50' : 'text-gray-400'
+                ? isFenster ? 'bg-charcoal text-white' : isDark ? 'bg-white text-ink shadow-sm' : 'bg-white text-ink shadow-sm'
+                : isFenster ? 'text-gray-500' : isDark ? 'text-white/50' : 'text-gray-400'
             }`}>
             {r === 'kunde' ? 'Ich bin Kunde' : 'Ich bin Verkäufer'}
           </button>
@@ -211,7 +215,7 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
       <input type="text" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSubmit()} placeholder="Dein Name *" className={cls} />
       <input type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSubmit()} placeholder="deine@email.ch *" className={cls} />
       <div className="relative">
-        <select value={kanton} onChange={e => setKanton(e.target.value)} className={`${cls} appearance-none cursor-pointer ${!kanton ? (isDark ? 'text-white/40' : 'text-gray-400') : ''}`}>
+        <select value={kanton} onChange={e => setKanton(e.target.value)} className={`${cls} appearance-none cursor-pointer ${!kanton ? (isDark ? 'text-white/40' : 'text-gray-400') : isFenster ? 'text-charcoal' : ''}`}>
           <option value="">Kanton wählen (optional)</option>
           {kantone.map(k => <option key={k} value={k} style={{ color: '#0d0d0d' }}>{k}</option>)}
         </select>
@@ -222,14 +226,14 @@ function EmailSignup({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
       <input type="text" value={gemeinde} onChange={e => setGemeinde(e.target.value)} placeholder="Gemeinde (optional)" className={cls} />
       {/* Honeypot: hidden from real users, bots fill it */}
       <input type="text" value={honeypot} onChange={e => setHoneypot(e.target.value)} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
-      {error && <p className={`text-xs ${isDark ? 'text-red-300' : 'text-red-500'}`}>{error}</p>}
+      {error && <p role="alert" className={`text-xs ${isFenster ? 'font-medium text-charcoal' : isDark ? 'text-red-300' : 'text-red-500'}`}>{error}</p>}
       <motion.button whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.97 }} onClick={handleSubmit} disabled={loading}
-        className={`w-full py-4 rounded-2xl text-sm font-medium font-dm shadow-lg transition-opacity disabled:opacity-60 ${isDark ? 'bg-white text-ink hover:opacity-90' : 'bg-green text-white hover:opacity-90'}`}>
+        className={`w-full text-sm font-medium font-dm transition-opacity disabled:opacity-60 ${isFenster ? 'min-h-[52px] rounded-[18px] bg-charcoal text-white hover:opacity-90' : `py-4 rounded-2xl shadow-lg ${isDark ? 'bg-white text-ink hover:opacity-90' : 'bg-green text-white hover:opacity-90'}`}`}>
         {loading ? 'Laden...' : 'Benachrichtigen →'}
       </motion.button>
-      <p className={`text-xs font-light leading-relaxed text-center ${isDark ? 'text-white/60' : 'text-gray-400'}`}>
+      <p className={`text-xs font-light leading-relaxed text-center ${isFenster ? 'text-gray-500' : isDark ? 'text-white/60' : 'text-gray-400'}`}>
         Wir nutzen deine Angaben nur, um dich zu informieren, wenn Nearby startet.{' '}
-        <a href="/datenschutz" className={`underline underline-offset-2 ${isDark ? 'hover:text-white' : 'hover:text-ink'} transition-colors`}>Datenschutz</a>
+        <a href="/datenschutz" className={`underline underline-offset-2 ${isDark ? 'hover:text-white' : isFenster ? 'hover:text-charcoal' : 'hover:text-ink'} transition-colors`}>Datenschutz</a>
       </p>
     </div>
   )
@@ -746,8 +750,7 @@ function TimedPopup() {
         role="dialog"
         aria-modal="true"
         aria-label="Benachrichtigung zum Start"
-        className="fixed inset-0 z-[999] overflow-y-auto overscroll-contain"
-        style={{ backdropFilter: 'blur(8px)', background: 'rgba(0,0,0,0.35)' }}
+        className="fixed inset-0 z-[999] overflow-y-auto overscroll-contain bg-[rgba(38,38,38,0.42)] backdrop-blur-[6px]"
         onClick={dismiss}
       >
         {/* Das Fenster scrollt selbst, wenn der Bildschirm zu niedrig ist (kleine Handys, Querformat): Überschrift, Schliessen-Knopf
@@ -759,27 +762,23 @@ function TimedPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden"
+            className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[28px] border border-linie bg-paper text-charcoal shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)]"
             onClick={e => e.stopPropagation()}
           >
-            <div className="h-1.5 w-full bg-green" />
-            <div className="px-5 sm:px-6 md:px-10 pt-6 sm:pt-7 pb-6 sm:pb-8">
-              <button onClick={dismiss} aria-label="Schliessen" className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 transition-colors">
+            <div className="px-5 sm:px-6 md:px-10 pt-8 sm:pt-9 pb-6 sm:pb-8">
+              <button onClick={dismiss} aria-label="Schliessen" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-[14px] border border-linie bg-white text-gray-500 transition-colors hover:text-charcoal">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
-              <div className="inline-flex items-center gap-1.5 bg-green/10 text-green text-xs font-medium px-3 py-1 rounded-full mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
-                Bald verfügbar in der Schweiz
-              </div>
-              <h3 className="font-syne font-extrabold text-ink text-2xl sm:text-3xl leading-tight tracking-tight mb-2">
+              <p className="mb-3 pr-12 font-dm text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500">Bald verfügbar in der Schweiz</p>
+              <h3 className="font-syne font-bold text-charcoal text-2xl sm:text-3xl leading-tight tracking-tight mb-2">
                 Dein Lieblingsprodukt liegt{' '}<br className="hidden sm:block" />um die Ecke. Finde es.
               </h3>
-              <p className="text-gray-600 text-sm font-medium leading-relaxed mb-5 sm:mb-6">
+              <p className="text-gray-500 text-sm leading-relaxed mb-5 sm:mb-6">
                 Kein Spam, kein Abo. Nur eine E-Mail wenn Nearby in deiner Region startet — versprochen.
               </p>
-              <EmailSignup variant="light" />
+              <EmailSignup variant="fenster" />
             </div>
           </motion.div>
         </div>
