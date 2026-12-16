@@ -35,6 +35,9 @@ wird von ihr abgelöst.
   02.12.2026 hat `main` denselben Baum wie der Arbeitszweig `claude/practical-curie-ulpbfk` (Etienne hat am 02.12. zugestimmt,
   `main` anzugleichen, damit die Seite von dort live geht). Beide gleich halten: auf dem Arbeitszweig arbeiten, dann `main`
   nachziehen (Merge, kein Force-Push). Auf `main` nur pushen, wenn die Seite wirklich live gehen soll; im Zweifel fragen. (Anders bei `nearby` und `nearby-launch`: Etienne, 10.12.2026: «immer gleich live schalten, die Seiten sind ja noch nicht offiziell».)
+- **Stand 16.12.2026: `main` und der Arbeitszweig sind nicht gleich.** Der Arbeitszweig ist einige Commits voraus, vor allem das Fenster beim
+  ersten Besuch im neuen Stil (`e1b813e`; dazu Notizen und Prüfskripte, die kein Besucher sieht). Etienne, 16.12.2026: «Nein wir lassen es mal so» —
+  das neue Fenster geht **nicht** nach `main`, bis er es von sich aus sagt. Nicht «angleichen», nicht erneut fragen.
 - **Mit Commit und Push ist es für mich erledigt** (Etienne, 10.12.2026: «Du musst nur die Änderung pushen und committen und dann
   ist es für dich erledigt! Dies ist von nun an eine Regel!»): Das Deployment bei Vercel nicht abwarten und nicht prüfen, die
   Live-Seite nicht ansehen. Geprüft wird vorher (Build, Handy-Prüfung). Testergebnisse und Messwerte breite ich nicht aus
