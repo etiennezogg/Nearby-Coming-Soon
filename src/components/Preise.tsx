@@ -22,7 +22,7 @@ import {
 
 /* Das eine Grau für alles, was ein Plan nicht hat (Kreuz) oder noch nicht hat (Uhr). Auf dem dunklen Grund (#0d0d0d) gut lesbar
    (über 5 : 1), aber deutlich leiser als die Schrift der Dinge, die ein Plan hat. */
-const NICHT_DA = 'text-white/50'
+const NICHT_DA = 'text-white/60'
 
 function Haken({ ja, children }: { ja: boolean; children: React.ReactNode }) {
   return (
@@ -105,7 +105,7 @@ function Zahlungsweise({ wert, setze }: { wert: Intervall; setze: (i: Intervall)
           >
             {o.text}
             {o.id === 'jahr' && (
-              <span aria-hidden="true" className="rounded-md bg-green text-white text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 whitespace-nowrap">
+              <span aria-hidden="true" className="rounded-md bg-green text-ink text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 whitespace-nowrap">
                 <span className="sm:hidden">−{MAX_ERSPARNIS_PROZENT} %</span>
                 <span className="hidden sm:inline">Bis zu {MAX_ERSPARNIS_PROZENT} % sparen</span>
               </span>
@@ -137,13 +137,13 @@ export default function Preise() {
       initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }} transition={{ duration: 0.6 }}
     >
-      <p className="text-xs uppercase tracking-widest text-green mb-4">Preise</p>
+      <p className="text-sm font-semibold text-green mb-3">Preise</p>
       <h3 className="font-syne font-extrabold text-white tracking-tight leading-tight mb-3" style={{ fontSize: 'clamp(1.5rem, 2.6vw, 2rem)' }}>
-        Zahl nur, was du brauchst.
+        Zahl nur, was Du brauchst.
       </h3>
-      <p className="text-white/50 font-light leading-relaxed max-w-xl mb-8">
-        Der Plan richtet sich danach, wie viele Produkte du gleichzeitig zeigst. Gratis starten,
-        bei Bedarf wechseln — ohne Einrichtungsgebühr.
+      <p className="text-white/70 leading-relaxed max-w-xl mb-8">
+        Der Plan richtet sich danach, wie viele Produkte Du gleichzeitig zeigst. Gratis starten,
+        bei Bedarf wechseln, ohne Einrichtungsgebühr.
       </p>
 
       <Zahlungsweise wert={intervall} setze={setIntervall} />
@@ -162,7 +162,7 @@ export default function Preise() {
               className={`rounded-2xl border p-5 sm:p-6 flex flex-col transition-colors ${
                 gratis
                   ? 'border-green/30 bg-green/[0.06] hover:bg-green/[0.09]'
-                  : 'border-white/8 bg-white/[0.03] hover:bg-white/[0.06]'
+                  : 'border-white/[0.13] bg-white/[0.03] hover:bg-white/[0.06]'
               }`}
             >
               <div
@@ -171,7 +171,7 @@ export default function Preise() {
               >
                 {p.limit}
               </div>
-              <div className="text-[11px] uppercase tracking-widest text-white/50 mt-1.5">
+              <div className="text-[11px] uppercase tracking-widest text-white/60 mt-1.5">
                 Produktposts gleichzeitig
               </div>
 
@@ -180,15 +180,15 @@ export default function Preise() {
               <h4 id={`plan-${p.id}`} className="text-white font-semibold text-[15px]">{p.name}</h4>
               <div className="text-sm mt-0.5" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 <span className={gratis ? 'text-green font-semibold' : 'text-white/85 font-medium'}>{preisText(p, intervall)}</span>
-                {p.preis ? <span className="text-white/50"> /Mt.</span> : null}
+                {p.preis ? <span className="text-white/60"> /Mt.</span> : null}
               </div>
-              <p className="text-white/50 text-[13px] leading-snug mt-1">{abrechnung(p, jaehrlich)}</p>
+              <p className="text-white/60 text-[13px] leading-snug mt-1">{abrechnung(p, jaehrlich)}</p>
               {jaehrlich && (
-                <p className="text-white/50 text-[13px] leading-snug mt-0.5">
+                <p className="text-white/60 text-[13px] leading-snug mt-0.5">
                   Du sparst <span className="font-semibold text-white/85">{chf(jahresErsparnis(p))}</span> pro Jahr
                 </p>
               )}
-              <p className="text-white/50 text-[13px] font-light leading-snug mt-2.5">Für: {p.fuer}</p>
+              <p className="text-white/60 text-[13px] leading-snug mt-2.5">Für: {p.fuer}</p>
 
               <div className="mt-5 pt-4 border-t border-white/[0.13]">
                 <p className="text-[13px] font-semibold text-white mb-3">Dein Geschäft</p>
@@ -212,26 +212,26 @@ export default function Preise() {
           aria-label={enterprise.name}
           initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ delay: 0.28, duration: 0.5 }}
-          className="mt-3 sm:mt-4 rounded-2xl border border-white/8 bg-white/[0.03] p-5 sm:p-6 flex flex-wrap items-center gap-x-8 gap-y-3"
+          className="mt-3 sm:mt-4 rounded-2xl border border-white/[0.13] bg-white/[0.03] p-5 sm:p-6 flex flex-wrap items-center gap-x-8 gap-y-3"
         >
           <div className="font-syne font-extrabold text-white leading-none" style={{ fontSize: 'clamp(1.9rem, 4vw, 2.4rem)' }} aria-hidden="true">
             ∞
           </div>
           <div className="flex-1 min-w-[190px]">
             <div className="text-white font-semibold text-[15px]">{enterprise.name}</div>
-            <div className="text-white/50 text-[13px] font-light">
+            <div className="text-white/60 text-[13px]">
               Unbegrenzt viele Posts · {enterprise.fuer}
             </div>
           </div>
-          <div className="text-right">
+          <div className="w-full sm:w-auto sm:text-right">
             <div className="text-white/85 font-medium text-sm">{preisText(enterprise, intervall)}</div>
-            <div className="text-white/50 text-[13px] font-light">{abrechnung(enterprise, false)}</div>
+            <div className="text-white/60 text-[13px]">{abrechnung(enterprise, false)}</div>
           </div>
         </motion.section>
       )}
 
       {/* Die Bedingungen — wie unter der Preistabelle der Webseite; die AGB (Artikel «Pläne, Preise und Laufzeit») haben das letzte Wort. */}
-      <div className="text-white/50 text-xs font-light leading-relaxed mt-6 max-w-2xl space-y-1.5">
+      <div className="text-white/60 text-[13px] leading-relaxed mt-6 max-w-2xl space-y-1.5">
         <p>
           {intervall === 'jahr'
             ? 'Keine Einrichtungsgebühr. Jährlich im Voraus bezahlt, kündbar auf das Ende der laufenden Jahresperiode.'

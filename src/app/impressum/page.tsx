@@ -11,17 +11,17 @@ export const metadata: Metadata = {
    Ändert sich etwas an Name, Postfach oder E-Mail, muss es in beiden stehen. */
 const h2 = 'font-syne font-bold text-xl text-ink mb-3'
 const text = 'text-gray-700 leading-relaxed'
-const link = 'text-green hover:underline'
+const link = 'text-[#15803d] underline underline-offset-2'
 
 export default function ImpressumPage() {
   return (
     <main className="min-h-screen bg-white">
       <div className="max-w-[760px] mx-auto px-5 pt-14 pb-16 md:pt-24">
-        <Link href="/" className="inline-block py-2 text-sm text-gray-400 hover:text-ink transition-colors mb-8">
+        <Link href="/" className="inline-block py-2 text-sm text-gray-500 hover:text-ink transition-colors mb-8">
           ← Zur Startseite
         </Link>
 
-        <p className="text-xs text-gray-400 mb-2">Stand: November 2026</p>
+        <p className="text-xs text-gray-500 mb-2">Stand: November 2026</p>
         <h1
           className="font-syne font-extrabold text-ink tracking-tight leading-[1.1] mb-2"
           style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}

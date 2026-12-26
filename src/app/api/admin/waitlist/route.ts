@@ -1,27 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
+export const dynamic = 'force-dynamic'
+
+const SEITE = 1000
+
 export async function GET(req: NextRequest) {
-  const key = req.headers.get('x-admin-key')
-  if (!process.env.ADMIN_KEY || key !== process.env.ADMIN_KEY) {
+  // Die Seite schickt das Passwort kodiert: In einem Header sind Umlaute sonst nicht erlaubt.
+  const roh = req.headers.get('x-admin-key') ?? ''
+  let passwort = roh
+  try { passwort = decodeURIComponent(roh) } catch {}
+  if (!process.env.ADMIN_KEY || (passwort !== process.env.ADMIN_KEY && roh !== process.env.ADMIN_KEY)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const schluessel = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !schluessel) return NextResponse.json({ error: 'config' }, { status: 500 })
 
-  const { searchParams } = new URL(req.url)
-  const kanton = searchParams.get('kanton')
-  const role = searchParams.get('role')
-
-  let query = supabase.from('waitlist').select('*').order('created_at', { ascending: false })
-  if (kanton) query = query.eq('kanton', kanton)
-  if (role) query = query.eq('role', role)
-
-  const { data, error } = await query
-  if (error) return NextResponse.json({ error: 'db_error' }, { status: 500 })
-
-  return NextResponse.json({ data })
+  // Supabase gibt höchstens 1000 Zeilen je Anfrage zurück: seitenweise holen, sonst fehlen ab dem 1001. Eintrag die ältesten.
+  const supabase = createClient(url, schluessel)
+  const alle: unknown[] = []
+  for (let von = 0; ; von += SEITE) {
+    const { data, error } = await supabase.from('waitlist').select('*')
+      .order('created_at', { ascending: false }).order('id').range(von, von + SEITE - 1)
+    if (error) return NextResponse.json({ error: 'db_error' }, { status: 500 })
+    alle.push(...data)
+    if (data.length < SEITE) break
+  }
+  return NextResponse.json({ data: alle }, { headers: { 'Cache-Control': 'no-store' } })
 }

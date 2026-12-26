@@ -29,7 +29,7 @@ Texte zu Funktionen auf der Startseite: Was dort steht, muss es auf der Webseite
 
 `/datenschutz` beschreibt, was diese Seite erhebt: die Warteliste (Name, E-Mail, Rolle, Kanton und Gemeinde freiwillig;
 Tabelle `waitlist` in Supabase, Irland), Vercel Web Analytics und den Sitzungsspeicher des Hinweisfensters. Kommt etwas dazu,
-muss es dort stehen. Verantwortlicher, Dienstleister, Rechte und Beschwerderecht sind dieselben Angaben wie in der
+muss es dort stehen. Schriften und Karten liegen in `public/`, nichts kommt von fremden Servern. Verantwortlicher, Dienstleister, Rechte und Beschwerderecht sind dieselben Angaben wie in der
 Datenschutzerklärung der Webseite.
 
 ## Handy-Prüfung
