@@ -17,7 +17,7 @@ const KARTEN = {
 }
 
 /* Farben je Geschäftstyp, wie KATEGORIE in MapView.tsx. */
-const FARBEN = {
+export const FARBEN = {
   hofladen: '#22c55e', laden: '#6366f1', marktstand: '#f59e0b',
   gastro: '#ef4444', dienstleister: '#3b82f6', freizeit: '#14b8a6',
 }
@@ -160,21 +160,22 @@ const Lupe = ({ g }: { g: number }) => (
   <svg width={g} height={g} viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" className="flex-shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="22" y2="22" /></svg>
 )
 
-export function SuchVorschau() {
+/* `kompakt`: nur das Feld, klein genug fürs Tablet und ohne Vorschläge. */
+export function SuchVorschau({ begriff = SUCHBEGRIFF, ort = 'Cham', kompakt }: { begriff?: string; ort?: string; kompakt?: boolean }) {
   return (
     <div className="text-ink">
       <div className="flex h-[52px] items-center gap-2 rounded-full bg-white pl-4 pr-2 shadow-[0_12px_32px_rgba(0,0,0,0.16)] md:h-16 md:gap-4 md:pl-6 md:pr-7">
         <Lupe g={20} />
-        <span className="min-w-0 flex-1 text-base font-medium text-gray-700 md:text-lg">{SUCHBEGRIFF}</span>
+        <span className="min-w-0 flex-1 text-base font-medium text-gray-700 md:text-lg">{begriff}</span>
         <span className="flex flex-shrink-0 items-center gap-1.5 border-l border-gray-200 pl-3 pr-1.5 text-sm font-semibold text-gray-700 sm:text-base sm:font-medium md:pl-5 md:pr-0">
           <OrtZeichen />
-          <span className="sm:hidden">Cham</span><span className="hidden sm:inline">Cham (ZG)</span>
+          <span className="sm:hidden">{ort}</span><span className="hidden sm:inline">{ort} (ZG)</span>
         </span>
         <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#0d0d0d] text-white md:hidden">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" /></svg>
         </span>
       </div>
-      <ul className="mt-2.5 hidden overflow-hidden rounded-3xl bg-white shadow-[0_16px_48px_rgba(0,0,0,0.14)] sm:block">
+      {!kompakt && <ul className="mt-2.5 hidden overflow-hidden rounded-3xl bg-white shadow-[0_16px_48px_rgba(0,0,0,0.14)] sm:block">
         {VORSCHLAEGE.map((v, i) => (
           <li key={v.name} className={`flex items-center justify-between gap-3 px-6 py-3.5 ${i === 0 ? 'bg-gray-50' : ''}`}>
             <span className="flex min-w-0 items-center gap-3 text-sm font-medium text-gray-700">
@@ -184,7 +185,7 @@ export function SuchVorschau() {
             <span className="flex-shrink-0 text-xs text-gray-500">{v.kategorie}</span>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   )
 }

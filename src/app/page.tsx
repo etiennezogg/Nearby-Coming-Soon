@@ -3,6 +3,7 @@ import Zogg from '@/components/Zogg'
 import Preise from '@/components/Preise'
 import EmailSignup from '@/components/EmailSignup'
 import ErstesFenster from '@/components/ErstesFenster'
+import Tablet from '@/components/Tablet'
 import { GeschaeftsBlatt, Kartenausschnitt, SuchVorschau, TREFFER, UMGEBUNG } from '@/components/Vorschau'
 import { PLAENE, FUNKTIONEN, chf, type FunktionId } from '@/lib/plaene'
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /* ──────────────────────────────────────────────────────────────────────────
    Die Startseite (Neuaufbau 26.12.2026): 1. Versprechen und Start, 2. warum, 3. Suche, 4. Karte und Geschäft,
-   5. Wallet, 6. für Geschäfte mit Preisen, 7. Warteliste. Texte und Bilder zeigen, was die Webseite heute kann
+   5. Wallet und Tablet, 6. für Geschäfte mit Preisen, 7. Warteliste. Texte und Bilder zeigen, was die Webseite heute kann
    (nearby-launch); was erst ab einem Plan gilt, steht dabei. Pläne und Zahlen kommen aus src/lib/plaene.ts.
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -189,6 +190,15 @@ export default function Startseite() {
             </div>
             <WalletBild />
           </div>
+        </section>
+
+        {/* Das Tablet, das sich beim Scrollen aufrichtet (Etienne, 26.12.2026: «Bau das bitte noch einmal zurück») */}
+        <section className="overflow-hidden pb-20 pt-16 sm:pt-20 lg:pb-32 lg:pt-28">
+          <div className={`${RAND} text-center`}>
+            <h2 className={TITEL}>Wo gibt es was? Auf einen Blick.</h2>
+            <p className={`mx-auto mt-5 max-w-[46ch] text-ink/75 ${FLIESS}`}>Such zum Beispiel nach Matcha. Du siehst, welche Geschäfte ihn führen und wo sie sind.</p>
+          </div>
+          <Tablet />
         </section>
 
         {/* 6. Für Geschäfte */}

@@ -51,10 +51,12 @@ wird von ihr abgelöst.
 ## Wo was liegt
 
 - `src/app/page.tsx` — die Startseite (Neuaufbau 26.12.2026): Versprechen mit Startdatum (`START`), Warum mit Zahlen, Suche, Karte mit
-  Geschäft, Wallet, für Geschäfte mit Preisen, Warteliste. Ruhige Bänder ohne Scroll-Animationen.
+  Geschäft, Wallet, für Geschäfte mit Preisen, Warteliste. Ruhige Bänder; einzige Scroll-Animation ist das Tablet.
 - `src/components/Vorschau.tsx` — Suche, Karte und Geschäftsblatt, eine gekürzte Kopie von `components/unternehmen/Vorschau.tsx` in
   nearby-launch: ändert sich dort etwas, hier nachziehen. Keine Entfernungen, kein «4 Ergebnisse», keine erfundenen Firmennamen, keine fremden
   Marken. «© OpenStreetMap» muss sichtbar bleiben.
+- `src/components/Tablet.tsx` — das Tablet mit Karte und Produkten, das sich beim Scrollen aufrichtet. Etienne wollte es ausdrücklich zurück (26.12.2026):
+  nicht wieder entfernen. Es ist die einzige Scroll-Animation. Arten von Geschäften statt erfundener Namen, keine Entfernungen.
 - `src/components/EmailSignup.tsx` — das Formular (Seite und Fenster); `ErstesFenster.tsx` — das Fenster beim ersten Besuch;
   `src/lib/fenster.ts` — merkt sich je Sitzung, dass es erledigt ist. `src/components/Preise.tsx` — der Preisblock (liest nur aus `src/lib/plaene.ts`).
 - **Nichts von fremden Servern laden** (Schriften in `public/schriften/`, Karten als SVG in `public/`): Die Datenschutzerklärung sagt es so.
