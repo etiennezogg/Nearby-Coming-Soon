@@ -5,14 +5,14 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL('https://nearby-switzerland.ch'),
   title: 'Nearby — Finde es gleich um die Ecke',
-  description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby startet am 1. Januar 2027 in der Schweiz.',
+  description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby kommt bald in die ganze Schweiz.',
   icons: {
     icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/icon.svg', type: 'image/svg+xml' }],
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
     title: 'Nearby — Finde es gleich um die Ecke',
-    description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby startet am 1. Januar 2027 in der Schweiz.',
+    description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby kommt bald in die ganze Schweiz.',
     url: 'https://nearby-switzerland.ch',
     siteName: 'Nearby',
     images: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Nearby — Finde es gleich um die Ecke',
-    description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby startet am 1. Januar 2027 in der Schweiz.',
+    description: 'Finde Produkte in Geschäften in Deiner Nähe. Nearby kommt bald in die ganze Schweiz.',
     images: ['https://nearby-switzerland.ch/og-nearby.jpg'],
   },
 }

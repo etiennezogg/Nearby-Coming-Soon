@@ -21,8 +21,6 @@ const TITEL = 'text-balance font-syne font-extrabold tracking-tight leading-[1.0
 const FLIESS = 'text-[17px] leading-[1.6] lg:text-lg lg:leading-[1.6]'
 const KNOPF = 'inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-8 text-center text-base font-semibold transition-colors sm:w-auto'
 
-const START = '1. Januar 2027'
-
 /* «Ab dem Plan Starter»: aus FUNKTIONEN, nicht von Hand. */
 const plan = (id: string) => PLAENE.find(p => p.id === id)!
 const abPlan = (f: FunktionId) => `Ab dem Plan ${plan(FUNKTIONEN.find(x => x.id === f)!.ab).name}`
@@ -106,7 +104,7 @@ export default function Startseite() {
         <section id="start" className="flex min-h-[100svh] items-center justify-center px-5 pb-14 pt-[100px] text-center sm:px-8"
           style={{ background: 'linear-gradient(160deg, #4ade80 0%, #22c55e 50%, #3fd672 100%)' }}>
           <div className="w-full max-w-5xl">
-            <p className="inline-flex items-center rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">Start am {START}</p>
+            <p className="inline-flex items-center rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">Kommt bald</p>
             <h1 className="mb-12 mt-7 font-syne font-extrabold leading-[0.92] tracking-tight sm:mb-16" style={{ fontSize: 'clamp(4.75rem, 18vw, 14rem)' }}>
               <span className="relative inline-block" style={{ ['--zogg-groesse' as string]: 'clamp(0.75rem, 1.9vw, 1.45rem)' }}>Nearby<Zogg /></span>
             </h1>
@@ -233,7 +231,7 @@ export default function Startseite() {
           <div id="dabei-geschaeft" className={`${RAND} ${BAND} grid scroll-mt-[64px] items-center gap-x-16 gap-y-10 lg:grid-cols-2`}>
             <div>
               <h2 className="text-balance font-syne text-[clamp(2.25rem,6vw,5rem)] font-extrabold leading-[1] tracking-[-0.03em]">Sei beim Start dabei.</h2>
-              <p className={`mt-5 max-w-[40ch] ${FLIESS}`}>Nearby startet am {START}. Trag Dich ein, und Du bekommst eine E-Mail, sobald es losgeht.</p>
+              <p className={`mt-5 max-w-[40ch] ${FLIESS}`}>Nearby kommt bald. Trag Dich ein, und Du bekommst eine E-Mail, sobald es losgeht.</p>
             </div>
             <div className="rounded-3xl bg-white p-5 sm:p-8">
               <EmailSignup anker />

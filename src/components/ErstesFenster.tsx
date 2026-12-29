@@ -68,13 +68,13 @@ export default function ErstesFenster() {
                 </button>
                 <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-green/10 px-3 py-1 text-xs font-medium text-[#15803d]">
                   <span className="h-1.5 w-1.5 rounded-full bg-green" />
-                  Start am 1. Januar 2027
+                  Kommt bald
                 </p>
                 <h2 id="fenster-titel" className="mb-2 font-syne text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
                   Dein Lieblingsprodukt liegt{' '}<br className="hidden sm:block" />um die Ecke. Finde es.
                 </h2>
                 <p className="mb-5 text-sm font-medium leading-relaxed text-gray-600 sm:mb-6">
-                  Kein Spam, kein Abo. Nur eine E-Mail, wenn Nearby startet.
+                  Kein Spam, kein Abo. Nur eine <span className="whitespace-nowrap">E-Mail</span>, wenn Nearby startet.
                 </p>
                 <EmailSignup />
               </div>

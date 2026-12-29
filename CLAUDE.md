@@ -1,6 +1,6 @@
 # Nearby-Coming-Soon
 
-Öffentliche Seite von Nearby (nearby-switzerland.ch) bis zum Start am 01.01.2027: Idee, Funktionen, Preise für Unternehmen,
+Öffentliche Seite von Nearby (nearby-switzerland.ch) bis zum Start: Idee, Funktionen, Preise für Unternehmen,
 Warteliste, Impressum, Datenschutz. Next.js 14 (App Router), Tailwind, Framer Motion, Supabase (Tabelle der Warteliste),
 Vercel. Die eigentliche Webseite mit App und Wallet liegt in den Repositories `nearby-launch` und `nearby`; diese Seite hier
 wird von ihr abgelöst.
@@ -29,6 +29,8 @@ wird von ihr abgelöst.
   Statistik, Cookies, Dienstleister, Speicherdauer). Der Text ist von Claude geschrieben und ist kein Rechtsrat; Etienne
   muss ihn lesen und freigeben.
 
+- **Kein Startdatum auf der Seite** (Etienne, 29.12.2026: der 1. Januar 2027 ist nicht zu schaffen). Überall «Kommt bald», bis er ein neues Datum nennt.
+
 ## Zweige und Deployment
 
 - Vercel stellt `main` als Production auf nearby-switzerland.ch; jeder andere Zweig ergibt nur eine Vorschau. Seit
@@ -50,7 +52,7 @@ wird von ihr abgelöst.
 
 ## Wo was liegt
 
-- `src/app/page.tsx` — die Startseite (Neuaufbau 26.12.2026): Versprechen mit Startdatum (`START`), Warum mit Zahlen, Suche, Karte mit
+- `src/app/page.tsx` — die Startseite (Neuaufbau 26.12.2026): Versprechen («Kommt bald»), Warum mit Zahlen, Suche, Karte mit
   Geschäft, Wallet, für Geschäfte mit Preisen, Warteliste. Ruhige Bänder; einzige Scroll-Animation ist das Tablet.
 - `src/components/Vorschau.tsx` — Suche, Karte und Geschäftsblatt, eine gekürzte Kopie von `components/unternehmen/Vorschau.tsx` in
   nearby-launch: ändert sich dort etwas, hier nachziehen. Keine Entfernungen, kein «4 Ergebnisse», keine erfundenen Firmennamen, keine fremden
